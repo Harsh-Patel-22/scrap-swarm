@@ -29,6 +29,15 @@ namespace ScrapSwarm.Gameplay
         private int shownSecond = -1;
         private bool wavesStopped;
 
+        // The stress test spawns at most this many per frame, so turning it on doesn't freeze the game for a frame.
+        private const int StressSpawnsPerFrame = 25;
+
+        /// <summary>
+        /// Development builds only: keeps at least this many enemies alive, for the Profiler pass
+        /// (spec 8: 60 fps with 300+ enemies). 0 turns it off. Capped by the profile's maxActiveEnemies.
+        /// </summary>
+        public int StressTestEnemies { get; set; }
+
         /// <summary>Seconds since the run started (paused time excluded).</summary>
         public float Elapsed => elapsed;
 
@@ -76,6 +85,11 @@ namespace ScrapSwarm.Gameplay
 
             elapsed += deltaTime;
             RaiseTimer();
+
+            if (StressTestEnemies > 0)
+            {
+                TopUpStressTest();
+            }
 
             if (wavesStopped)
             {
@@ -145,6 +159,17 @@ namespace ScrapSwarm.Gameplay
                 }
 
                 spawner.Spawn(burst.enemy, spawner.RingPosition(i * step));
+            }
+        }
+
+        private void TopUpStressTest()
+        {
+            // Drones: the first enemy in the profile, and the one the swarm is mostly made of in a real run.
+            EnemyData drone = profile.enemies[0].enemy;
+            int target = Mathf.Min(StressTestEnemies, profile.maxActiveEnemies);
+            for (int i = 0; i < StressSpawnsPerFrame && EnemyRegistry.Count < target; i++)
+            {
+                spawner.Spawn(drone, spawner.RandomSpawnPosition());
             }
         }
 

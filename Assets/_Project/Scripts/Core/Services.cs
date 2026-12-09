@@ -74,8 +74,13 @@ namespace ScrapSwarm.Core
             audio = root.AddComponent<AudioService>();
             root.AddComponent<AnalyticsReporter>();
 
-            // The mock everywhere for now. M8 picks the real SDK on Android, behind the ADS_REAL define.
+            // Real AdMob ads only in Android players built with ADS_REAL; the mock in the Editor, on the Web and
+            // in Android builds without the define (spec 4.11).
+#if ADS_REAL && UNITY_ANDROID && !UNITY_EDITOR
+            ads = root.AddComponent<AdMobAdService>();
+#else
             ads = root.AddComponent<MockAdService>();
+#endif
             Object.DontDestroyOnLoad(root);
         }
 

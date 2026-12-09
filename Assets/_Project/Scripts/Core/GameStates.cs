@@ -222,6 +222,8 @@ namespace ScrapSwarm.Core
 
             if (!flow.CanOfferRevive)
             {
+                // Once per death, so a log shows why there was no revive screen.
+                Debug.Log("[Ads] No revive offer: " + (flow.ReviveUsed ? "already used this run." : "no rewarded ad is ready."));
                 flow.ChangeState(GameStateId.GameOver);
                 return;
             }

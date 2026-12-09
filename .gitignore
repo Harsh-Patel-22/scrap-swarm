@@ -52,3 +52,6 @@ TestResults*.xml
 # OS
 .DS_Store
 Thumbs.db
+
+# Android native build cache written by Build And Run
+/.utmp/

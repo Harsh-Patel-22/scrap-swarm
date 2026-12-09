@@ -25,6 +25,12 @@ namespace ScrapSwarm.Gameplay
         public bool IsDead => health.IsDead;
         public float Max => health.Max;
 
+        /// <summary>
+        /// Ignores all damage. Only for the Profiler stress test (development builds), so the ship survives
+        /// 300 drones long enough to measure.
+        /// </summary>
+        public bool Invulnerable { get; set; }
+
         /// <summary>Set by PlayerLoadout from Nano Repair.</summary>
         public float RegenPerSecond { get; set; }
 
@@ -73,20 +79,24 @@ namespace ScrapSwarm.Gameplay
 
         private void TryTakeContactDamage(Collider2D other)
         {
-            if (invulnerableTimer > 0f || health.IsDead)
+            if (invulnerableTimer > 0f || health.IsDead || Invulnerable)
             {
                 return; // cheap early-out before the component lookup
             }
 
-            if (other.TryGetComponent(out Enemy enemy))
+            // In a big crowd an enemy can be killed and returned to its pool earlier in the same physics step, so
+            // a contact can arrive for a collider that's gone or an enemy that isn't live. Skip those.
+            if (other == null || !other.TryGetComponent(out Enemy enemy) || enemy.Data == null || !enemy.isActiveAndEnabled)
             {
-                TakeDamage(enemy.Data.contactDamage);
+                return;
             }
+
+            TakeDamage(enemy.Data.contactDamage);
         }
 
         public void TakeDamage(float amount)
         {
-            if (invulnerableTimer > 0f || health.IsDead)
+            if (invulnerableTimer > 0f || health.IsDead || Invulnerable)
             {
                 return;
             }

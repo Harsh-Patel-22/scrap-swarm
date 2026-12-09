@@ -20,6 +20,9 @@ namespace ScrapSwarm.Core
         // A long hitch (scene load, breakpoint) must not skip the countdown in a single frame.
         private const float MaxTickStep = 0.1f;
 
+        // Spec 8's performance target: 60 fps with 300+ enemies.
+        private const int StressTestEnemyCount = 300;
+
         [SerializeField] private WaveDirector waves;
         [SerializeField] private RunProgression progression;
         [SerializeField] private CountdownView countdown;
@@ -75,6 +78,8 @@ namespace ScrapSwarm.Core
 
         /// <summary>The Dead screen is offered only while the revive is unused and an ad can be shown (spec 4.11).</summary>
         internal bool CanOfferRevive => !reviveUsed && RewardedAd.IsReady;
+
+        internal bool ReviveUsed => reviveUsed;
 
         /// <summary>Set once the boss warning has started, so it only happens once per run.</summary>
         internal bool BossStarted { get; set; }
@@ -157,6 +162,7 @@ namespace ScrapSwarm.Core
             }
 
             HandleDebugKeys();
+            HandleStressTestToggle();
             TickHitStop();
             machine.Tick(Mathf.Min(Time.unscaledDeltaTime, MaxTickStep));
         }
@@ -351,6 +357,35 @@ namespace ScrapSwarm.Core
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneNames.MainMenu);
+        }
+
+        /// <summary>
+        /// The Profiler stress test, in the Editor (F4) and in development builds (a three-finger tap on a phone):
+        /// keeps 300 drones alive and makes the ship invulnerable, so frame time can be measured under full load.
+        /// A runtime check rather than #if: Unity 6.6 deprecates the DEVELOPMENT_BUILD define. Debug.isDebugBuild is
+        /// true in the Editor and in development builds, false in release builds, where this returns at once.
+        /// </summary>
+        private void HandleStressTestToggle()
+        {
+            if (!Debug.isDebugBuild)
+            {
+                return;
+            }
+
+            bool keyPressed = Keyboard.current != null && Keyboard.current.f4Key.wasPressedThisFrame;
+
+            // The third finger touching down this frame.
+            bool threeFingerTap = Touchscreen.current != null && Touchscreen.current.touches[2].press.wasPressedThisFrame;
+
+            if ((!keyPressed && !threeFingerTap) || !IsIn(GameStateId.Playing))
+            {
+                return;
+            }
+
+            bool on = waves.StressTestEnemies == 0;
+            waves.StressTestEnemies = on ? StressTestEnemyCount : 0;
+            player.Invulnerable = on;
+            Debug.Log("[Debug] Stress test " + (on ? "on: keeping " + StressTestEnemyCount + " drones alive, ship invulnerable." : "off."));
         }
 
         // Editor-only test shortcuts. The #if removes the code from player builds entirely.

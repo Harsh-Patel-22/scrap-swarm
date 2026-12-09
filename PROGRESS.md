@@ -12,6 +12,7 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M5 Save, coins, shop, settings | Done (committed) |
 | M6 Polish and audio | Done (committed) |
 | M7 Rewarded ads and analytics | Done (committed) |
+| M8 Android build, real test ads, Profiler | Done: test rewarded ad shows on a real phone (vivo V2059, Android 13); Profiler connected |
 
 ---
 
@@ -562,3 +563,66 @@ Feedback: the 8-bit jingles felt off, and the mix felt saturated. Both were chec
 
 ### Next: M8
 Android build (IL2CPP, ARM64, landscape) with a real rewarded-ad SDK in test mode behind `ADS_REAL`, and a Profiler pass.
+
+
+## M8: Android build, real test ads, Profiler pass
+
+### What was built
+- **`Editor/M8Setup.cs`**, menu **Scrap Swarm → Setup → 10. Build M8 (Android player settings, real ads)**:
+
+| Setting | Value | Why |
+|---|---|---|
+| Scripting backend | IL2CPP | native code; Google Play requires 64-bit |
+| Architecture | ARM64 only | spec; covers current phones |
+| Target API | 36 (Android 16) | Google Play's requirement for new apps and updates from 31 Aug 2026 |
+| Min API | kept at 26 (raised to 24 only if lower) | the ads plugin needs 24+ |
+| Orientation | auto-rotate, landscape left and right only | spec |
+| Output | APK, not App Bundle | to install on a test phone |
+| Application ID | `com.scrapswarm.game`, only if it was Unity's `DefaultCompany` placeholder | change it to your own before publishing |
+| `ADS_REAL` | added for Android only, if the Google Mobile Ads plugin is installed | the Web build never gets it |
+
+  - `productName` is left alone on purpose: changing it moves `Application.persistentDataPath` on desktop, so the Editor would lose its save.
+  - **Scrap Swarm → Ads → Use real ads / Use mock ads on Android** toggle `ADS_REAL` without re-running the setup.
+- **`Ads/AdMobAdService.cs`** (compiled only with `ADS_REAL`):
+  - Keeps one rewarded ad loaded: load after `MobileAds.Initialize`, show on request, destroy and load the next after it closes, retry a failed load after 15 s.
+  - Uses Google's sample rewarded unit `ca-app-pub-3940256099942544/5224354917`, which only ever serves test ads. No real IDs anywhere.
+  - The plugin raises callbacks on a background thread, so each one is queued and run in `Update` on the main thread (a lock around a reused list; no allocation when the queue is empty).
+  - `IsRewardedReady` asks `CanShowAd()`, because a loaded ad can expire.
+- **`Services`** picks `AdMobAdService` only with `ADS_REAL && UNITY_ANDROID && !UNITY_EDITOR`; the mock everywhere else, including Android builds without the define.
+- **Profiler stress test** (Editor **F4**, or a **three-finger tap** in a development build; `Debug.isDebugBuild` turns it off in release builds, because Unity 6.6 deprecates the `DEVELOPMENT_BUILD` define):
+  - `WaveDirector.StressTestEnemies` keeps 300 drones alive, spawning at most 25 a frame.
+  - `PlayerHealth.Invulnerable` keeps the ship alive while measuring.
+
+### Files that matter
+`Scripts/Ads/AdMobAdService.cs`, `Scripts/Core/Services.cs`, `Scripts/Editor/M8Setup.cs`, `Scripts/Gameplay/Enemies/WaveDirector.cs` (stress test), `Scripts/Core/GameFlow.cs` (stress toggle).
+
+### Manual Editor steps (in this order)
+1. **Android modules:** Unity Hub → Installs → 6000.6.12f1 → ⚙ → Add modules → tick **Android Build Support** with **OpenJDK** and **Android SDK & NDK Tools** → Install.
+2. **Google Mobile Ads plugin 11.7.0, from OpenUPM** (nothing to download by hand; the version is pinned in `Packages/manifest.json`):
+   1. Edit → Project Settings → Package Manager → Scoped Registries → **+**. Name `OpenUPM`, URL `https://package.openupm.com`, Scope(s) `com.google` → **Save**.
+   2. Window → Package Manager → **My Registries** → **Google Mobile Ads for Unity** → **Install**. It also installs Unity's **External Dependency Manager** package.
+3. **Switch to Android:** File → Build Profiles → Android → **Switch Platform**.
+4. **App ID:** Assets → Google Mobile Ads → Settings → **Android App ID** = `ca-app-pub-3940256099942544~3347511713` (Google's sample app ID). Without it the app closes at launch.
+5. **Gradle templates** (the resolver writes the ad libraries into these): Edit → Project Settings → Player → Android tab → Publishing Settings → Build → tick **Custom Main Gradle Template** and **Custom Gradle Properties Template**.
+6. **Run Scrap Swarm → Setup → 10. Build M8.** It sets `ADS_REAL`, which recompiles scripts.
+7. **Resolve dependencies:** Assets → External Dependency Manager → Android Resolver → **Resolve**; if it fails, **Force Resolve**. Accept the prompts to enable auto-resolution and Jetifier. Check: `Assets/Plugins/Android/mainTemplate.gradle` now lists `com.google.android.gms:play-services-ads` between the `// Android Resolver Dependencies` lines.
+8. **Build:** phone in Developer options with USB debugging on, plugged in. File → Build Profiles → Android → tick **Development Build** and **Autoconnect Profiler** → **Build And Run**.
+
+### How to test on the phone
+- **Ads:** die once. "Revive? (watch ad)" opens a real Google test ad (marked "Test Ad"); closing it revives you. Finish a run and use Double coins.
+- **Profiler:** Window → Analysis → Profiler (it connects to the phone). In the game: Settings → Show FPS, start a run, three-finger tap for 300 drones. Check about 16.7 ms CPU per frame (60 fps) and 0 B in the GC Alloc column (Hierarchy view). Save a screenshot for the README.
+
+### Known issues
+- `AdMobAdService` compiles only once the plugin is installed and `ADS_REAL` is set. The first compile failed: the game's own `ScrapSwarm.Ads.RewardedAd` helper hid the plugin's `RewardedAd` class inside that namespace (CS0723). The service now uses an alias, `GoogleRewardedAd`.
+- No consent (UMP/GDPR) form: Google's test ads don't need it; a published game in the EEA would.
+- **First phone test (vivo V2059, Android 13), read with `adb logcat`:**
+  - **No ads: the phone had no internet.** The SDK logged repeated `TimeoutException`s and then "Unable to obtain a JavascriptEngine" (error 0); `dumpsys connectivity` showed no active network (only the IMS calling link), and even 8.8.8.8 was unreachable. The game code was fine: with no ad loaded, the Dead screen is skipped by design. The phone's WebView (157) is current. It also uses Private DNS `adult-filter-dns.cleanbrowsing.org`; if ads still fail once online, test with Private DNS off.
+  - **NullReferenceException in `PlayerHealth.TryTakeContactDamage`**, every ~0.3 s in a crowd. The release-style trace gave no line, and no stray or unspawned enemy exists in the scene, so the exact null wasn't pinned down. Most likely a contact reported for an enemy killed and pooled earlier in the same physics step. Fix: the method skips missing colliders, non-live enemies and enemies without data, and returns early while `Invulnerable`, so the stress test no longer runs 300 component lookups per physics step.
+  - Setup 10 now sets IL2CPP stack traces to include file and line numbers, so the next phone exception shows exactly where it is.
+  - `AdMobAdService` was compiled against the installed plugin with the Android defines: it builds cleanly. It now logs each step (`[Ads] ...`) and survives a failing callback.
+- **Second phone test, online:** the Google test rewarded ad loads and shows; Revive works with it. The Profiler attached to the phone.
+- Profiler numbers (fps with 300+ enemies, GC Alloc per frame) and a screenshot still go into the README in M9. Retake the screenshot on a build with the contact-damage fix, since the old one included the wasted lookups.
+- `.utmp/` (Android native build cache, created by Build And Run) is now in `.gitignore`.
+
+### Next: M9
+WebGL build for itch.io (Gzip with Decompression Fallback, 1280x720 embed), README with Profiler results, GIF and 60-second video, and deleting unused art and audio.
