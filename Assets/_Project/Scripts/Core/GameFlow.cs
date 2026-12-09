@@ -154,7 +154,7 @@ namespace ScrapSwarm.Core
             {
                 ChangeState(GameStateId.Paused);
             }
-            else if (IsIn(GameStateId.Paused))
+            else if (IsIn(GameStateId.Paused) && !pauseScreen.TryCloseSettings())
             {
                 ChangeState(GameStateId.Playing);
             }

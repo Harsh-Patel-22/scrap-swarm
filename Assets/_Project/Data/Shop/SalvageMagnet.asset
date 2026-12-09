@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee9a1a80c0922864d88a3a7b63441fd7, type: 3}
+  m_Name: SalvageMagnet
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.ShopItemData
+  id: salvage_magnet
+  displayName: Salvage Magnet
+  description: +0.3 starting magnet radius per level.
+  icon: {fileID: -6653175888289530641, guid: 8af8d16507f382f49a89f32bd2966d74, type: 3}
+  maxLevel: 5
+  effect: 0
+  stat: 2
+  isPercent: 0
+  amountPerLevel: 0.3

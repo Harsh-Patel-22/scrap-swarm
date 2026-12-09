@@ -78,13 +78,41 @@ namespace ScrapSwarm.Gameplay
                 health.IncreaseMax(upgrade.amountPerLevel);
             }
 
-            // Push the stats that other components keep. Speed and cooling are percentages, so only the multiplier matters;
-            // regen has no base value, so it's the flat total.
+            PushStats();
+        }
+
+        /// <summary>
+        /// A permanent shop bonus, applied once when the run starts (before any level-up).
+        /// A percent Max HP bonus is a percentage of the starting max HP, as the spec words it.
+        /// </summary>
+        public void ApplyPermanentBonus(StatType stat, float amount, bool isPercent)
+        {
+            if (stat == StatType.MaxHp)
+            {
+                health.IncreaseMax(isPercent ? health.Max * amount : amount);
+                return;
+            }
+
+            if (isPercent)
+            {
+                stats.AddPercent(stat, amount);
+            }
+            else
+            {
+                stats.AddFlat(stat, amount);
+            }
+
+            PushStats();
+        }
+
+        // Push the stats that other components keep. Speed and cooling are percentages, so only the multiplier matters;
+        // regen has no base value, so it's the flat total.
+        // Damage, fire rate and heat per shot are read by the weapons each shot; magnet radius by the scrap system each frame.
+        private void PushStats()
+        {
             controller.SpeedMultiplier = stats.Multiplier(StatType.MoveSpeed);
             heat.CoolingMultiplier = stats.Multiplier(StatType.Cooling);
             health.RegenPerSecond = stats.Apply(StatType.Regen, 0f);
-
-            // Damage, fire rate and heat per shot are read by the weapons each shot; magnet radius by the scrap system each frame.
         }
 
         public void AddWeapon(WeaponData weaponData)

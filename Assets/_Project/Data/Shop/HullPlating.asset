@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee9a1a80c0922864d88a3a7b63441fd7, type: 3}
+  m_Name: HullPlating
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.ShopItemData
+  id: hull_plating
+  displayName: Hull Plating
+  description: +5% starting max HP per level.
+  icon: {fileID: 1438957860957425802, guid: b6a2fcb29ab5063458c21f423d0c454e, type: 3}
+  maxLevel: 5
+  effect: 0
+  stat: 0
+  isPercent: 1
+  amountPerLevel: 0.05

@@ -1,6 +1,7 @@
 using System;
 using ScrapSwarm.Data;
 using ScrapSwarm.Gameplay;
+using ScrapSwarm.Save;
 using UnityEngine;
 
 namespace ScrapSwarm.Core
@@ -61,6 +62,12 @@ namespace ScrapSwarm.Core
         /// <summary>The run is over (victory or game over). M5 saves stats from it; M7 logs it.</summary>
         public static event Action<RunSummary> OnRunEnded;
 
+        /// <summary>Coins this run would bank if it ended now (scrap / 2 + coin cards), for the HUD.</summary>
+        public static event Action<int> OnRunCoinsChanged;
+
+        /// <summary>A setting changed in the Settings screen (volumes, vibration, FPS counter).</summary>
+        public static event Action<SettingsData> OnSettingsChanged;
+
         public static void RaisePlayerHealthChanged(float current, float max) => OnPlayerHealthChanged?.Invoke(current, max);
         public static void RaisePlayerDamaged(float amount) => OnPlayerDamaged?.Invoke(amount);
         public static void RaisePlayerDied() => OnPlayerDied?.Invoke();
@@ -78,6 +85,8 @@ namespace ScrapSwarm.Core
         public static void RaiseBossPhaseChanged(int phase) => OnBossPhaseChanged?.Invoke(phase);
         public static void RaiseBossDefeated() => OnBossDefeated?.Invoke();
         public static void RaiseRunEnded(RunSummary summary) => OnRunEnded?.Invoke(summary);
+        public static void RaiseRunCoinsChanged(int coins) => OnRunCoinsChanged?.Invoke(coins);
+        public static void RaiseSettingsChanged(SettingsData settings) => OnSettingsChanged?.Invoke(settings);
 
         // Static fields survive between Play sessions when domain reload is turned off (Enter Play Mode Options).
         // Clearing them at startup stops a listener from the last session being called.
@@ -101,6 +110,8 @@ namespace ScrapSwarm.Core
             OnBossPhaseChanged = null;
             OnBossDefeated = null;
             OnRunEnded = null;
+            OnRunCoinsChanged = null;
+            OnSettingsChanged = null;
         }
     }
 }

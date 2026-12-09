@@ -24,7 +24,7 @@ namespace ScrapSwarm.Progression
         [SerializeField] private UpgradeCatalog catalog;
         [SerializeField] private LevelUpScreen screen;
 
-        [Tooltip("Rerolls per run. Zero until the shop's Reroll Chip exists (M5).")]
+        [Tooltip("Free rerolls every run, before the shop's Reroll Chip adds more. The spec gives none.")]
         [SerializeField] private int rerollsPerRun;
 
         [Tooltip("Seed for the card rolls. 0 = different every run; set a number to reproduce a run while testing.")]
@@ -77,12 +77,20 @@ namespace ScrapSwarm.Progression
         private void Start()
         {
             RaiseXpChanged(); // so the HUD starts at "Lv 1" with an empty bar
+            RaiseRunCoins();
+        }
+
+        /// <summary>Extra rerolls for this run (the shop's Reroll Chip). Called at run start.</summary>
+        public void AddRerolls(int count)
+        {
+            rerollsLeft += count;
         }
 
         private void HandleScrapCollected(int value)
         {
             int levelsGained = xp.Add(value);
             RaiseXpChanged();
+            RaiseRunCoins();
 
             if (levelsGained == 0)
             {
@@ -182,6 +190,7 @@ namespace ScrapSwarm.Progression
                     break;
                 case OfferType.Coins:
                     BonusCoins += FallbackCoins;
+                    RaiseRunCoins();
                     break;
                 case OfferType.Heal:
                     playerHealth.Heal(playerHealth.Max * FallbackHealFraction);
@@ -220,6 +229,11 @@ namespace ScrapSwarm.Progression
         private static string LevelText(UpgradeOffer offer)
         {
             return offer.FromLevel == 0 ? "New" : "Lv " + offer.FromLevel + " → " + (offer.FromLevel + 1);
+        }
+
+        private void RaiseRunCoins()
+        {
+            GameEvents.RaiseRunCoinsChanged(RunRewards.CoinsEarned(xp.TotalCollected, false, BonusCoins));
         }
 
         private void RaiseXpChanged()

@@ -6,15 +6,17 @@ using UnityEngine.UI;
 namespace ScrapSwarm.UI
 {
     /// <summary>
-    /// The pause button (top right) and the pause panel. It only reports clicks; the GameFlow decides what they do
-    /// and when the button is shown. Settings joins the panel in M5.
+    /// The pause button (top right) and the pause panel (Resume, Settings, Quit to menu). It reports Resume and Quit
+    /// to the GameFlow, which decides what they do and when the button is shown; Settings it opens itself.
     /// </summary>
     public class PauseScreen : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
         [SerializeField] private Button pauseButton;
         [SerializeField] private Button resumeButton;
+        [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private SettingsScreen settings;
 
         private Action onPause;
         private Action onResume;
@@ -25,6 +27,7 @@ namespace ScrapSwarm.UI
             pauseButton.onClick.AddListener(HandlePause);
             resumeButton.onClick.AddListener(() => onResume?.Invoke());
             quitButton.onClick.AddListener(() => onQuit?.Invoke());
+            settingsButton.onClick.AddListener(() => settings.Open(() => Select(settingsButton.gameObject)));
             panel.SetActive(false);
             pauseButton.gameObject.SetActive(false);
         }
@@ -47,8 +50,21 @@ namespace ScrapSwarm.UI
 
         public void Hide()
         {
+            settings.Close();
             panel.SetActive(false);
             Select(null);
+        }
+
+        /// <summary>Closes the Settings panel if it's open. Lets Escape mean "back" before it means "resume".</summary>
+        public bool TryCloseSettings()
+        {
+            if (!settings.IsOpen)
+            {
+                return false;
+            }
+
+            settings.Close();
+            return true;
         }
 
         private void HandlePause()

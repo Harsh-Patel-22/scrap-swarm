@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3191e6496c307b4d9325f47d07d835d, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.ShopCatalog
+  items:
+  - {fileID: 11400000, guid: 936b3177d531ac04f8630942d6a60fa4, type: 2}
+  - {fileID: 11400000, guid: 6858fe4be64c9fc48a2e7685c74cf6c9, type: 2}
+  - {fileID: 11400000, guid: 4d3b46df265f56c44ac1e6c618558e66, type: 2}
+  - {fileID: 11400000, guid: 47acee8d44dd96243b92a71c1fc7e4bf, type: 2}
+  - {fileID: 11400000, guid: 8e9e7f71152880949b5fccf1a37d511e, type: 2}

@@ -9,7 +9,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M2 Scrap, XP, level-up cards | Done (committed) |
 | M3 Heat/Vent, Dasher, Gunner, waves | Done (committed) |
 | M4 Boss, victory and defeat | Done (committed) |
-| M5 Save, coins, shop, settings | Not started |
+| M5 Save, coins, shop, settings | Done |
+| M6 Polish and audio | Not started |
 
 ---
 
@@ -294,3 +295,68 @@ Scrap Titan boss (3 attacks, phases at 66 % and 33 %), the warning 3 s before it
 
 ### Next: M5
 Save system (with tests), coins, `ShopModel` (with tests), the Shop, Settings and Stats screens, and the main menu flow.
+
+
+## M5: Save system, coins, shop, settings, stats
+
+### What was built
+- **Save** (`Save/`):
+  - `SaveData`: version, coins, shop levels (id/level pairs, because JsonUtility can't write dictionaries), settings (music, SFX, vibration, show FPS) and stats (runs, wins, best time, total kills).
+  - `SaveSystem` (plain C#, tested):
+    - Writes `save.tmp`, then swaps it in for `save.json` (`File.Replace`, or delete + move where Replace isn't supported).
+    - `Load` never throws. A missing file gives defaults; a corrupt one gives defaults and a warning. If `save.json` is bad but a complete `save.tmp` exists (a crash between writing and swapping), it recovers from that.
+    - Files are read onto a `version = 0` object, so a file without a version field is version 0. `Migrate` steps it up to the current version (1) and cleans impossible values (negative coins, volumes outside 0–1, null blocks).
+  - `SaveService` holds the one in-memory copy; `Services` (Core) creates it once, plus a persistent `[Services]` object (`ServiceRoot`).
+- **When it saves** (spec 4.10):
+  - run end: `ServiceRoot` hears `OnRunEnded`, `RunRecord.Apply` banks the coins and stats, then it saves
+  - each shop purchase
+  - when the Settings panel closes (not on every slider step)
+  - `OnApplicationPause(true)` and on quit
+- **Services:** `Bootstrap` (Boot scene) calls `Services.Initialize()`. If Play is pressed in another scene, the first use of `Services.Save` creates them, so every scene still works on its own.
+- **Shop:**
+  - `ShopModel` (plain C#, tested): going from level n to n + 1 costs round(50 × 1.6ⁿ) = 50, 80, 128, 205, 328. You can't buy at max level or without enough coins, and the max level is set per item.
+  - `ShopItemData` and `ShopCatalog` (ScriptableObjects in `Data/Shop/`), with the 5 spec items: Hull Plating, Weapon Calibration, Salvage Magnet, Cryo Core, and Reroll Chip (max 3).
+  - **At run start**, `ShopUpgradesApplier` (in the Game scene, in `Start`) applies each bought level:
+    - stat bonuses through `PlayerLoadout.ApplyPermanentBonus`; Hull Plating is a percentage of the starting max HP
+    - Reroll Chips through `RunProgression.AddRerolls`
+    - It logs one `[Shop] … applied` line per item.
+- **Screens:**
+  - Main menu: Play, Shop, Settings, Stats, Quit (hidden on Web), and the coin balance.
+  - Shop: rows with level pips, price (or MAX) and a Buy button that's disabled when you can't afford it.
+  - Settings: music and SFX sliders, vibration toggle (Android and Editor only), Show FPS. It's one prefab (`SettingsPanel.prefab`), nested in the main menu and in the pause menu (which now has Resume, Settings and Quit to menu). In the pause menu, Escape closes Settings first.
+  - Stats: runs, wins, best time and total kills.
+- **HUD:** a coin counter (coins this run would bank, via `OnRunCoinsChanged`) and an optional FPS counter. Both write numbers through `NumberText`'s reused char buffer, so they don't allocate.
+- **Events:** `OnRunCoinsChanged`, `OnSettingsChanged`.
+- **Editor menu:** Scrap Swarm → Save → Open save folder / Add 1000 coins / Delete save. The last two are disabled in Play mode.
+- **Setup:** `Editor/M5Setup.cs`, menu **Scrap Swarm → Setup → 7. Build M5**:
+  - creates the shop items, the catalog and SettingsPanel.prefab
+  - adds the HUD counters, and the Settings button and panel to FlowScreens
+  - replaces the M4 placeholder main menu
+  - adds "Shop Upgrades" to the Game scene
+- **Tests:** `SaveSystemTests` (13), `ShopModelTests` (11 cases), `RunRecordTests` (3). 118 EditMode cases in total.
+
+### Manual Editor steps (M5)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 7. Build M5 (save, shop, settings, stats, main menu).**
+3. Test Runner → EditMode → Run All.
+4. Check that coins persist and shop upgrades apply:
+   1. Play the Game scene, finish a run (F1/F2 make a win quick), and note the coins earned.
+   2. Stop, then play the MainMenu scene: the balance includes those coins. Or use Save → Add 1000 coins (outside Play mode).
+   3. Open the Shop and buy Hull Plating and Reroll Chip.
+   4. Press Play in the menu. The Console shows `[Shop] … applied`, max HP is 105 (with Hull Plating at level 1), and the level-up screen shows a Reroll button.
+   5. Stop and play again: the levels and coins are still there. Save → Open save folder shows `save.json`.
+5. Settings: turn on Show FPS, then check the in-game counter and that the setting survives a restart. Check that Escape in the pause menu closes Settings first.
+
+### Decisions
+- **Cost uses the current level as n,** so the first level costs 50 (about one run of coins) and all five cost 791.
+- **Settings are written when the panel closes,** not on each slider step, to avoid dozens of file writes per drag. Pause and quit also save.
+- **A static `Services` locator,** not a DI package: the spec allows no extra packages, and there are only a few services.
+- **Hull Plating's +5 % is of the starting max HP,** following the spec's wording; Reinforced Hull's +15 flat isn't multiplied.
+- **The shop applies its bonuses in `Start`,** after every `Awake`, and before the first level-up can happen.
+
+### Known issues
+- The volume sliders are saved but have no audio to control until M6. Vibration is also stored for M6's haptics.
+- On the Web build, persistence of `persistentDataPath` (IndexedDB) still needs checking in M9.
+
+### Next: M6
+The polish pass (section 7) and all audio: screen shake, hit-stop, hit flash, damage numbers, particles, sounds and music (using the saved volumes), and haptics (using the vibration setting).
