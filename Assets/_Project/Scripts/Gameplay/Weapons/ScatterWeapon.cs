@@ -49,6 +49,8 @@ namespace ScrapSwarm.Gameplay
                     stats.projectileSpeed, damage, stats.range, stats.knockback);
             }
 
+            AnnounceShot(origin + aim * muzzleOffset, aim); // one flash and one sound per volley, not per pellet
+
             return true;
         }
     }

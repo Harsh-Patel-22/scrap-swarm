@@ -111,8 +111,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Gameplay.Enemy
   spriteRenderer: {fileID: 1302862194000095440}
+  hitFlashMaterial: {fileID: 2100000, guid: d2dc76110098845449a9e119ba1e0d6e, type: 2}
   knockbackRecovery: 20
   targetSpread: 1.2
+  hitPunchScale: 1.25
+  knockbackTaken: 1
 --- !u!1 &8582581425309204382
 GameObject:
   m_ObjectHideFlags: 0

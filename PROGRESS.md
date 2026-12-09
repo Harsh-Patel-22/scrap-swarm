@@ -9,8 +9,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M2 Scrap, XP, level-up cards | Done (committed) |
 | M3 Heat/Vent, Dasher, Gunner, waves | Done (committed) |
 | M4 Boss, victory and defeat | Done (committed) |
-| M5 Save, coins, shop, settings | Done |
-| M6 Polish and audio | Not started |
+| M5 Save, coins, shop, settings | Done (committed) |
+| M6 Polish and audio | Done (committed) |
 
 ---
 
@@ -360,3 +360,140 @@ Save system (with tests), coins, `ShopModel` (with tests), the Shop, Settings an
 
 ### Next: M6
 The polish pass (section 7) and all audio: screen shake, hit-stop, hit flash, damage numbers, particles, sounds and music (using the saved volumes), and haptics (using the vibration setting).
+
+
+## M6: Polish and audio (built in 4 batches, each checked for feel)
+
+### Batch 1: screen shake, hit-stop, death slow motion, haptics
+- **Screen shake:** `Gameplay/Feedback/ImpactFeedback.cs` sits on an "Impact Feedback" object with a `CinemachineImpulseSource` (Explosion shape, 0.3 s, Uniform). The follow camera has a `CinemachineImpulseListener`, so the shake is added on top of the follow movement.
+  - It listens to events only: player hit, vent (stronger with more heat), Arc Mine blasts, each boss attack, boss phase change and boss death.
+  - Strengths are serialized fields on ImpactFeedback, in world units (the view is 14 units tall), so they can be tuned in the Inspector.
+  - Shakes run on real time (`CinemachineImpulseManager.IgnoreTimeScale`), so the boss-death shake doesn't freeze half-way when the Victory screen stops the game.
+- **New events:** `OnBossAttack(TitanAttack)` (each burst ring, the summon, the charge launch) and `OnMineExploded(Vector2)`. The audio batch will use them too.
+- **Hit-stop (0.04 s)** on vent and boss phase change, in `GameFlow`, because GameFlow owns `Time.timeScale`.
+  - It only happens in Playing or BossIntro.
+  - Any state change cancels it, and every state's `Enter` sets its own time scale (BossIntro now sets 1), so a hit-stop can never leave the game frozen.
+- **Death slow motion:** Dead now runs at time scale 0.3 for 0.5 s of real time, then Game Over. The M4 field `deathBeat` (1.5 s) was renamed `deathSlowMoTime`, so scenes take the new default.
+- **Haptics:** `Core/Haptics.cs` does a 40 ms pulse on Android when the player is hit, if Settings → Vibration is on. It uses Android's Vibrator service (cached), falling back to `Handheld.Vibrate`; that call is also what makes Unity add the VIBRATE permission.
+- `ScrapSwarm.Runtime.asmdef` now references `Unity.Cinemachine`.
+- **Setup:** `Editor/M6Setup.cs`, menu **Scrap Swarm → Setup → 8. Build M6 (polish and audio)**. Each batch adds its steps; finished steps are skipped, so run it again after each batch.
+
+### Manual Editor steps (batch 1)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 8. Build M6 (polish and audio).**
+3. Play the Game scene. Get hit, vent at low and high heat, let an Arc Mine go off, then F1 and F2 for the boss's attacks, phase changes and death. Die once to see the slow motion.
+
+Batch 1 feel check: approved.
+
+### Batch 2: white hit flash and damage numbers
+- **White hit flash (0.08 s):** the shader `Art/Shaders/SpriteFlash.shader` ("ScrapSwarm/Sprite Flash") draws a sprite as a solid white silhouette. It's based on URP's Sprite-Unlit-Default, so flipping and instancing still work.
+  - `Enemy.TakeDamage` swaps the SpriteRenderer to `Art/Materials/HitFlash.mat`. When the hit timer ends, or the enemy respawns from the pool, it swaps back to its normal material.
+  - It swaps the material rather than using a MaterialPropertyBlock, so sprites keep batching: flashing enemies share one material, the rest share another.
+  - The existing scale punch uses the same 0.08 s timer.
+- **Damage numbers:** `Gameplay/Feedback/DamageNumber.cs` (one pooled world-space TextMeshPro) and `DamageNumberSpawner.cs`, which listens to the new `GameEvents.OnEnemyHit(position, damage)`.
+  - Normal hits are white. Hits of 25 or more (vent, Arc Mine) are gold and larger.
+  - Each number pops in, rises 0.8 units with an ease-out, then shrinks away over 0.6 s.
+  - It only moves its transform. Writing the text happens once per hit, through `NumberText`; changing colour or alpha each frame would make TMP rebuild every number's mesh every frame.
+  - The pool is prewarmed with 40 and capped at 80 active numbers; past the cap, a hit just shows no number.
+- **Setup:** the same menu item (8) now also creates HitFlash.mat, sets it on the 4 enemy prefabs, creates `Prefabs/VFX/DamageNumber.prefab` and adds "Damage Numbers" to the Game scene.
+
+### Manual Editor steps (batch 2)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 8. Build M6 (polish and audio)** again.
+3. Play the Game scene. Shoot drones (white flash, white numbers), vent into a crowd (gold numbers), and hit the boss.
+4. Tune on the "Damage Numbers" object (`normalSize`, `bigHitSize`, `heightAbove`), or on the DamageNumber prefab (`lifetime`, `riseHeight`, `popScale`).
+
+Batch 2 feel check: approved.
+
+### Batch 3: particles (and the scrap hop)
+- **One shared ParticleSystem per kind of particle,** under "Particle Effects" in the Game scene: Fire, Sparks, Glow and Stars.
+  - They never emit on their own; `Gameplay/Feedback/ParticleEffects.cs` calls `Emit()` with a position, velocity, size and colour.
+  - The particle system's own buffer acts as the pool: no GameObject is created or enabled per effect, nothing allocates, and each kind is one draw call however many effects play at once.
+- **Effects:**
+  - **Explosions:** enemy death, Arc Mine and player death. The size comes from the new `EnemyData.explosionSize` (Drone 1, Dasher and Gunner 1.2, Titan 4).
+  - **Muzzle flash:** a glow and two sparks per shot, or per Scatter volley. It uses the new `GameEvents.OnWeaponFired(weapon, muzzle, direction)`, which `AutoFireWeapon.AnnounceShot` raises. Arc Mine drops raise it with a zero direction: no flash, but the audio batch will use it.
+  - **Hit sparks:** 2 per enemy hit.
+  - **Scrap sparkle:** gold stars at the ship when scrap is collected.
+  - **Vent ring:** 40 sparks that travel exactly to the blast radius, plus a cyan flash the size of the blast.
+  - **Thruster trail:** a normal particle system on the Player prefab (Visual/Thruster). It emits by distance, so there's a trail while moving and nothing while still.
+- **Shader:** `Art/Shaders/ParticleAdditive.shader` ("ScrapSwarm/Particle Additive"), a few lines of HLSL. Materials in `Art/Materials`: Particle_Fire (fire_01), Particle_Dot (circle_05), Particle_Star (star_06).
+- **Scrap pops out in an arc:** `ScrapSystem` adds a parabola hop (0.35 units over 0.3 s) to the sprite only, via `ScrapPickup.SetPosition(position, lift)`; gameplay still uses the floor position.
+- **Setup:** menu item 8 again. It creates the 3 materials, sets the explosion sizes (only where still 1), adds the thruster to Player.prefab and adds "Particle Effects" to the Game scene.
+
+### Manual Editor steps (batch 3)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 8. Build M6 (polish and audio)** again.
+3. Play: move around (thruster), shoot (muzzle flash, hit sparks), kill (explosions, scrap hop), collect scrap (sparkle) and vent (ring). F1/F2 for the Titan's big explosion. Die once.
+4. Tune on "Particle Effects" (counts, sizes, speeds, colours) or on each child system (lifetimes, fade).
+
+Batch 3 feel check: approved.
+
+### Batch 4: audio
+- **`Audio/AudioService.cs`** lives on the persistent `[Services]` object (created by `Services.Initialize`, reached through `Services.Audio`).
+  - **Sound effects:** a fixed pool of 24 AudioSources (voices), so playing a sound creates nothing. When none is free, the voice closest to finishing is reused.
+  - **Music:** two more sources, a loop (`PlayMusic`) and stings (`PlaySting`). Both use the music volume.
+  - **Volumes:** the SFX and music volumes come from the save and follow `OnSettingsChanged` live.
+- **`Audio/SoundEffect.cs`:** a ScriptableObject per sound, holding several clips (one picked at random), volume, a random pitch range (0.9–1.1 for most), `maxVoices` and `minInterval`. The 15 assets are in `Data/Audio/`.
+  - The voice and interval limits keep dense moments readable: a vent that kills 40 drones plays at most 5 explosions.
+- **`Audio/GameAudio.cs`** (Game scene) only listens to events:
+  - weapon shots (each weapon's `WeaponData.fireSound`), enemy hits, explosions (the big one for the Titan and the player's death), player hit, scrap pickup
+  - vent (deeper and louder at high heat), the overheat alarm
+  - each boss attack, boss phase change
+  - stings for level-up, the boss warning, victory and defeat
+- **Music:** the imported Kenney packs have no music loops (every jingle is under 2 s), so the game uses spec 7's fallback: jingles as stings. `Audio/MusicCue.cs` plays a scene's optional loop and optional start sting; the loop fields are empty, and dropping in a CC0 loop is all it takes to add one.
+- **Buttons:** `UI/ButtonFeedback.cs` adds a click sound and a 0.15 s scale punch (real time) on `onClick`, so it works with mouse, touch, keyboard and gamepad. Setup adds it to every button in the UI prefabs and the main menu, except the Vent button.
+- **Sound choices** (all Kenney, CC0):
+
+| Sound | Clips |
+|---|---|
+| Blaster | laserSmall |
+| Scatter | laserRetro |
+| Mine drop | SciFi impactMetal |
+| Enemy hit | impactMetal_light |
+| Explosion | explosionCrunch |
+| Big explosion | lowFrequency_explosion |
+| Player hit | impactPlate_heavy |
+| Scrap | pluck |
+| Vent | forceField 1–2 |
+| Overheat | sfx_twoTone |
+| Boss burst | laserLarge (low pitch) |
+| Boss summon | forceField 3–4 (low pitch) |
+| Boss charge | sfx_zap (low pitch) |
+| Boss phase | impactBell_heavy |
+| UI click | click_002 |
+
+- **Setup:** menu item 8 again. It creates the sound assets, sets the 3 weapon fire sounds, adds ButtonFeedback to all buttons, and adds "Game Audio" (GameAudio + MusicCue) to the Game scene and "Menu Audio" to the MainMenu scene.
+
+### Manual Editor steps (batch 4)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 8. Build M6 (polish and audio)** again.
+3. Play from the MainMenu scene. Listen to the menu sting and clicks, then a run: shots, hits, explosions, scrap, level-up, overheat, vent, then F1/F2 for the boss. Move the volume sliders in Settings (main menu and pause) and check they apply immediately.
+
+#### Batch 4 revision: a softer, thinner mix (after the first listen)
+Feedback: the 8-bit jingles felt off, and the mix felt saturated. Both were checked with measurements (Python, soundfile) before changing anything.
+- **Stings are now Steel jingles,** copied from the full Kenney Music Jingles pack into `Audio/Kenney/MusicJingles/Steel jingles/` (the 8-Bit and Hit folders are now unused; delete them in M9).
+  - The 8-bit jingles measured about 5 kHz in brightness (square waves); the steel ones about 1 kHz.
+  - Picks by length and measured melody direction:
+
+| Moment | Jingle | Why |
+|---|---|---|
+| Level-up | STEEL10 | short, rising |
+| Boss warning | STEEL05 | low, falling |
+| Victory | STEEL02 | long, rising |
+| Defeat | STEEL01 | long, falling |
+| Main menu | STEEL12 | |
+
+- **Fewer, quieter stings:** no sting at run start any more, and stings play at half the music volume (`stingVolume` 0.5 on GameAudio and MusicCue; `AudioService.PlaySting(clip, volumeScale)`).
+- **A thinner effects mix:**
+  - Each clip's loudest 100 ms was measured, and the volumes set so each sound lands near a target level: weapons and hits −27 to −30 dB, explosions −22 dB, big moments −12 to −18 dB.
+  - Scatter's clips are about 10 dB louder than the Blaster's, so its volume went from 0.4 to 0.1.
+  - The busiest sounds are limited harder: enemy hits and scrap at 2 voices and 0.08 s gaps (about 12 a second at most), explosions at 3 voices and 0.08 s gaps (the clips are 1.4 s long).
+- **The audio mix is now re-applied by setup:** the SoundEffect volumes and limits and the stings are defined in `M6Setup` and written on every run of menu item 8. This is the one exception to "setup keeps what exists", so the mix lives in one readable place.
+
+### Known issues
+- No music loops: the Kenney packs have none, so jingles stand in (spec 7's fallback). `MusicCue.loop` is ready for a CC0 loop.
+- Haptics are untested on a phone until M8.
+- Unused audio (the 8-Bit and Hit jingle folders, unused SFX) and art are deleted in M9.
+
+### Next: M7
+`IAdService` and `MockAdService` (full-screen "AD (test)" panel, 3 s countdown), the Revive placement on the Dead screen (50 % HP plus a free vent shockwave, once per run) and Double Coins on the end screen, and `DebugAnalyticsService` logging the spec 4.12 events.

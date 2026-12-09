@@ -91,6 +91,7 @@ GameObject:
   - component: {fileID: 8539650172589724210}
   - component: {fileID: 8131764121643984900}
   - component: {fileID: 1895047563037150990}
+  - component: {fileID: 1502368342219820157}
   m_Layer: 5
   m_Name: RetryButton
   m_TagString: Untagged
@@ -200,6 +201,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1502368342219820157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254337773990468897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1980980402093113578
 GameObject:
   m_ObjectHideFlags: 0
@@ -486,6 +502,7 @@ GameObject:
   - component: {fileID: 3258333994681090434}
   - component: {fileID: 8459139129243345604}
   - component: {fileID: 3053893156589324474}
+  - component: {fileID: 9084868046242277133}
   m_Layer: 5
   m_Name: PauseButton
   m_TagString: Untagged
@@ -595,6 +612,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &9084868046242277133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2496472907600672949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &4544590223747857978
 GameObject:
   m_ObjectHideFlags: 0
@@ -686,6 +718,7 @@ GameObject:
   - component: {fileID: 8276750265089425089}
   - component: {fileID: 1478969980246460301}
   - component: {fileID: 7468030017309839352}
+  - component: {fileID: 4032388889287011274}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -795,6 +828,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4032388889287011274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4666624194249109864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &4809251494601614931
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,6 +855,7 @@ GameObject:
   - component: {fileID: 4166446209513444823}
   - component: {fileID: 5119183745486943338}
   - component: {fileID: 6471565653249885359}
+  - component: {fileID: 7261843317412962898}
   m_Layer: 5
   m_Name: ResumeButton
   m_TagString: Untagged
@@ -916,6 +965,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7261843317412962898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4809251494601614931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &6126947668549216468
 GameObject:
   m_ObjectHideFlags: 0
@@ -1065,6 +1129,7 @@ GameObject:
   - component: {fileID: 7430635297757568547}
   - component: {fileID: 1796799058132822078}
   - component: {fileID: 2924729356235872877}
+  - component: {fileID: 522932802271305413}
   m_Layer: 5
   m_Name: MenuButton
   m_TagString: Untagged
@@ -1174,6 +1239,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &522932802271305413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6331228119815455564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &7057218019705040437
 GameObject:
   m_ObjectHideFlags: 0
@@ -1871,6 +1951,7 @@ GameObject:
   - component: {fileID: 731318726731314175}
   - component: {fileID: 4197961367027844741}
   - component: {fileID: 2687336118514908267}
+  - component: {fileID: 6195231981818371604}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -1980,6 +2061,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6195231981818371604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7676612381342976299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &7961796851181765900
 GameObject:
   m_ObjectHideFlags: 0

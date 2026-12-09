@@ -82,6 +82,7 @@ namespace ScrapSwarm.Gameplay
             EnemyRegistry.DamageInRadius(center, radius, damage, knockback);
             blastRing.Play(center, radius);
             ringLeft = ringTime;
+            GameEvents.RaiseMineExploded(center);
         }
     }
 }

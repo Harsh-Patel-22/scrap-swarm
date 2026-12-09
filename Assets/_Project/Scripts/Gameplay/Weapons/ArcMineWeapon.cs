@@ -44,6 +44,7 @@ namespace ScrapSwarm.Gameplay
             Vector2 position = origin - player.Heading * dropDistance;
             ArcMine mine = mines.Get();
             mine.Arm(mines, position, fuseTime, Damage, stats.range, stats.knockback);
+            AnnounceShot(position, Vector2.zero); // dropped, not fired: no muzzle flash, but a sound
             return true;
         }
     }

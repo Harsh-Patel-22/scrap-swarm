@@ -24,6 +24,12 @@ namespace ScrapSwarm.Core
         /// <summary>Which enemy died and where (scrap drops in M2 use the position).</summary>
         public static event Action<EnemyData, Vector2> OnEnemyKilled;
 
+        /// <summary>A weapon fired: (weapon, muzzle position, direction). Direction is zero for dropped Arc Mines.</summary>
+        public static event Action<WeaponData, Vector2, Vector2> OnWeaponFired;
+
+        /// <summary>An enemy took this much damage at this position (for damage numbers).</summary>
+        public static event Action<Vector2, float> OnEnemyHit;
+
         /// <summary>XP value of a scrap pickup the player just collected.</summary>
         public static event Action<int> OnScrapCollected;
 
@@ -59,6 +65,12 @@ namespace ScrapSwarm.Core
 
         public static event Action OnBossDefeated;
 
+        /// <summary>The boss just released an attack (each burst ring, the summon, the charge launch).</summary>
+        public static event Action<TitanAttack> OnBossAttack;
+
+        /// <summary>An Arc Mine exploded at this position.</summary>
+        public static event Action<Vector2> OnMineExploded;
+
         /// <summary>The run is over (victory or game over). M5 saves stats from it; M7 logs it.</summary>
         public static event Action<RunSummary> OnRunEnded;
 
@@ -72,6 +84,8 @@ namespace ScrapSwarm.Core
         public static void RaisePlayerDamaged(float amount) => OnPlayerDamaged?.Invoke(amount);
         public static void RaisePlayerDied() => OnPlayerDied?.Invoke();
         public static void RaiseEnemyKilled(EnemyData enemy, Vector2 position) => OnEnemyKilled?.Invoke(enemy, position);
+        public static void RaiseWeaponFired(WeaponData weapon, Vector2 muzzle, Vector2 direction) => OnWeaponFired?.Invoke(weapon, muzzle, direction);
+        public static void RaiseEnemyHit(Vector2 position, float damage) => OnEnemyHit?.Invoke(position, damage);
         public static void RaiseScrapCollected(int value) => OnScrapCollected?.Invoke(value);
         public static void RaiseXpChanged(int xp, int xpToNext, int level) => OnXpChanged?.Invoke(xp, xpToNext, level);
         public static void RaiseLevelUp(int level) => OnLevelUp?.Invoke(level);
@@ -84,6 +98,8 @@ namespace ScrapSwarm.Core
         public static void RaiseBossHealthChanged(float current, float max) => OnBossHealthChanged?.Invoke(current, max);
         public static void RaiseBossPhaseChanged(int phase) => OnBossPhaseChanged?.Invoke(phase);
         public static void RaiseBossDefeated() => OnBossDefeated?.Invoke();
+        public static void RaiseBossAttack(TitanAttack attack) => OnBossAttack?.Invoke(attack);
+        public static void RaiseMineExploded(Vector2 position) => OnMineExploded?.Invoke(position);
         public static void RaiseRunEnded(RunSummary summary) => OnRunEnded?.Invoke(summary);
         public static void RaiseRunCoinsChanged(int coins) => OnRunCoinsChanged?.Invoke(coins);
         public static void RaiseSettingsChanged(SettingsData settings) => OnSettingsChanged?.Invoke(settings);
@@ -97,6 +113,8 @@ namespace ScrapSwarm.Core
             OnPlayerDamaged = null;
             OnPlayerDied = null;
             OnEnemyKilled = null;
+            OnWeaponFired = null;
+            OnEnemyHit = null;
             OnScrapCollected = null;
             OnXpChanged = null;
             OnLevelUp = null;
@@ -109,6 +127,8 @@ namespace ScrapSwarm.Core
             OnBossHealthChanged = null;
             OnBossPhaseChanged = null;
             OnBossDefeated = null;
+            OnBossAttack = null;
+            OnMineExploded = null;
             OnRunEnded = null;
             OnRunCoinsChanged = null;
             OnSettingsChanged = null;

@@ -1,3 +1,4 @@
+using ScrapSwarm.Audio;
 using ScrapSwarm.Save;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace ScrapSwarm.Core
     public static class Services
     {
         private static SaveService save;
+        private static AudioService audio;
 
         public static SaveService Save
         {
@@ -20,6 +22,15 @@ namespace ScrapSwarm.Core
             {
                 Initialize();
                 return save;
+            }
+        }
+
+        public static AudioService Audio
+        {
+            get
+            {
+                Initialize();
+                return audio;
             }
         }
 
@@ -36,11 +47,16 @@ namespace ScrapSwarm.Core
             // A persistent object for the things a plain class can't do: app pause/quit callbacks and event listeners.
             var root = new GameObject("[Services]");
             root.AddComponent<ServiceRoot>();
+            audio = root.AddComponent<AudioService>();
             Object.DontDestroyOnLoad(root);
         }
 
         // Static fields survive between Play sessions when domain reload is off; start each session fresh.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => save = null;
+        private static void ResetStatics()
+        {
+            save = null;
+            audio = null;
+        }
     }
 }

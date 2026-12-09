@@ -1,4 +1,5 @@
 using System;
+using ScrapSwarm.Audio;
 using ScrapSwarm.Gameplay;
 using UnityEngine;
 
@@ -21,6 +22,9 @@ namespace ScrapSwarm.Data
 
         [Tooltip("The weapon object added to the player when this weapon is picked as a New weapon card.")]
         public Weapon weaponPrefab;
+
+        [Tooltip("Played on each shot (or volley, or mine drop). Empty for weapons that don't fire, like Orbit Drones.")]
+        public SoundEffect fireSound;
 
         public Projectile projectilePrefab;
 

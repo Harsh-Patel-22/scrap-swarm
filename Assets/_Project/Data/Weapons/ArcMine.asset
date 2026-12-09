@@ -18,6 +18,7 @@ MonoBehaviour:
   icon: {fileID: 517785175973506632, guid: 4df8063f7c44f814d9f42845ada52fcf, type: 3}
   rarity: 1
   weaponPrefab: {fileID: 414683625391809181, guid: b094032fa22c59343a8300067ef0511d, type: 3}
+  fireSound: {fileID: 11400000, guid: 44e623cc88b3ac94382aebf896061ae5, type: 2}
   projectilePrefab: {fileID: 0}
   levels:
   - damage: 30

@@ -157,6 +157,7 @@ namespace ScrapSwarm.Core
 
         public void Enter()
         {
+            Time.timeScale = 1f; // every state sets its own time scale, so a hit-stop can never leave it at 0
             flow.BossStarted = true;
             flow.Waves.StopWaves();
             GameEvents.RaiseBossIncoming(Mathf.Max(0f, flow.Waves.Profile.bossTime - flow.Waves.Elapsed));
@@ -176,7 +177,9 @@ namespace ScrapSwarm.Core
         }
     }
 
-    /// <summary>A short beat after death before Game Over. M7 offers the revive here.</summary>
+    /// <summary>
+    /// The death beat: half a second of slow motion (spec 7), then Game Over. M7 shows the revive offer after it.
+    /// </summary>
     internal sealed class DeadState : IGameState
     {
         private readonly GameFlow flow;
@@ -188,7 +191,8 @@ namespace ScrapSwarm.Core
 
         public void Enter()
         {
-            timeLeft = flow.DeathBeat;
+            Time.timeScale = flow.DeathSlowMoScale;
+            timeLeft = flow.DeathSlowMoTime;
         }
 
         public void Tick(float unscaledDeltaTime)

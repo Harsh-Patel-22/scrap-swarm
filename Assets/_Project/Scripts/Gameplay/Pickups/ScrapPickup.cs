@@ -20,6 +20,9 @@ namespace ScrapSwarm.Gameplay
         /// <summary>Current pull speed, which ramps up so pickups start gently and then snap in.</summary>
         public float PullSpeed { get; set; }
 
+        /// <summary>Seconds since it dropped, for the hop when it pops out.</summary>
+        public float Age { get; set; }
+
         public void Begin(ScrapSize size, Vector2 position, Vector2 popVelocity)
         {
             Size = size;
@@ -27,13 +30,15 @@ namespace ScrapSwarm.Gameplay
             Velocity = popVelocity;
             Attracted = false;
             PullSpeed = 0f;
-            SetPosition(position);
+            Age = 0f;
+            SetPosition(position, 0f);
         }
 
-        public void SetPosition(Vector2 position)
+        /// <param name="lift">How far the sprite is drawn above its floor position (the pop-out hop). Gameplay ignores it.</param>
+        public void SetPosition(Vector2 position, float lift)
         {
             Position = position;
-            transform.position = position;
+            transform.position = new Vector3(position.x, position.y + lift, 0f);
         }
     }
 }

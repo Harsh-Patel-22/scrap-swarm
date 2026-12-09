@@ -25,6 +25,12 @@ namespace ScrapSwarm.Gameplay
         [Tooltip("How quickly the pop slows to a stop, in units/s².")]
         [SerializeField] private float popDrag = 10f;
 
+        [Tooltip("Height of the little hop a pickup makes as it pops out, in units. Only the sprite moves up.")]
+        [SerializeField] private float hopHeight = 0.35f;
+
+        [Tooltip("Length of the hop, in seconds. About as long as the pop takes to stop (popSpeed / popDrag).")]
+        [SerializeField] private float hopTime = 0.3f;
+
         [Tooltip("How quickly a magnetised pickup speeds up, in units/s².")]
         [SerializeField] private float pullAcceleration = 40f;
 
@@ -102,7 +108,11 @@ namespace ScrapSwarm.Gameplay
                     pickup.Velocity = Vector2.MoveTowards(pickup.Velocity, Vector2.zero, popDrag * deltaTime);
                 }
 
-                pickup.SetPosition(pickup.Position + pickup.Velocity * deltaTime);
+                // A parabola 0 → hopHeight → 0 over hopTime: the pop reads as an arc rather than a slide.
+                pickup.Age += deltaTime;
+                float hop = pickup.Age / hopTime;
+                float lift = hop < 1f ? hopHeight * 4f * hop * (1f - hop) : 0f;
+                pickup.SetPosition(pickup.Position + pickup.Velocity * deltaTime, lift);
             }
         }
 

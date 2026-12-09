@@ -93,6 +93,7 @@ GameObject:
   - component: {fileID: 7886764426455212935}
   - component: {fileID: 828521982573792375}
   - component: {fileID: 990547541496621910}
+  - component: {fileID: 419686566075172635}
   m_Layer: 5
   m_Name: Card1
   m_TagString: Untagged
@@ -224,6 +225,21 @@ MonoBehaviour:
   title: {fileID: 3450310279772999509}
   level: {fileID: 7433792311213212379}
   description: {fileID: 1096731513095114916}
+--- !u!114 &419686566075172635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700836770577810839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1008906920203980913
 GameObject:
   m_ObjectHideFlags: 0
@@ -374,6 +390,7 @@ GameObject:
   - component: {fileID: 5250630146220169731}
   - component: {fileID: 1897240715269536842}
   - component: {fileID: 4653559250192003176}
+  - component: {fileID: 4858033699859525391}
   m_Layer: 5
   m_Name: Card2
   m_TagString: Untagged
@@ -505,6 +522,21 @@ MonoBehaviour:
   title: {fileID: 3002407451779035607}
   level: {fileID: 4686509889309846163}
   description: {fileID: 1819106890373151606}
+--- !u!114 &4858033699859525391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254798759430063861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1726236463689045870
 GameObject:
   m_ObjectHideFlags: 0
@@ -517,6 +549,7 @@ GameObject:
   - component: {fileID: 1923708567385423584}
   - component: {fileID: 4622466192796049395}
   - component: {fileID: 7418131369722959917}
+  - component: {fileID: 2582851611308902968}
   m_Layer: 5
   m_Name: RerollButton
   m_TagString: Untagged
@@ -626,6 +659,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2582851611308902968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726236463689045870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1917475708516448202
 GameObject:
   m_ObjectHideFlags: 0
@@ -1125,6 +1173,7 @@ GameObject:
   - component: {fileID: 3822768015043402638}
   - component: {fileID: 9089269390943603813}
   - component: {fileID: 9209285641958932323}
+  - component: {fileID: 2772986418769082751}
   m_Layer: 5
   m_Name: Card3
   m_TagString: Untagged
@@ -1256,6 +1305,21 @@ MonoBehaviour:
   title: {fileID: 7095083854754488573}
   level: {fileID: 4847249186704282387}
   description: {fileID: 3177984577504474677}
+--- !u!114 &2772986418769082751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3586766429073510675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &3807554375148419463
 GameObject:
   m_ObjectHideFlags: 0

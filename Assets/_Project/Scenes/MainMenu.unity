@@ -480,6 +480,7 @@ GameObject:
   - component: {fileID: 86364236}
   - component: {fileID: 86364235}
   - component: {fileID: 86364234}
+  - component: {fileID: 86364237}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -589,6 +590,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 86364232}
   m_CullTransparentMesh: 1
+--- !u!114 &86364237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86364232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &96335590
 GameObject:
   m_ObjectHideFlags: 0
@@ -1925,6 +1941,7 @@ GameObject:
   - component: {fileID: 500299242}
   - component: {fileID: 500299241}
   - component: {fileID: 500299240}
+  - component: {fileID: 500299244}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -2034,6 +2051,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -300}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &500299244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 500299239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!114 &521843139
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3423,6 +3455,7 @@ GameObject:
   - component: {fileID: 760893203}
   - component: {fileID: 760893202}
   - component: {fileID: 760893201}
+  - component: {fileID: 760893205}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -3532,6 +3565,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -390}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &760893205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 760893200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &783950858
 GameObject:
   m_ObjectHideFlags: 0
@@ -4366,6 +4414,7 @@ GameObject:
   - component: {fileID: 982970254}
   - component: {fileID: 982970253}
   - component: {fileID: 982970252}
+  - component: {fileID: 982970255}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -4475,6 +4524,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 982970250}
   m_CullTransparentMesh: 1
+--- !u!114 &982970255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982970250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1012972008
 GameObject:
   m_ObjectHideFlags: 0
@@ -4911,6 +4975,7 @@ GameObject:
   - component: {fileID: 1076862993}
   - component: {fileID: 1076862992}
   - component: {fileID: 1076862991}
+  - component: {fileID: 1076862994}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -5020,6 +5085,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1076862989}
   m_CullTransparentMesh: 1
+--- !u!114 &1076862994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1076862989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1082698063
 GameObject:
   m_ObjectHideFlags: 0
@@ -5528,6 +5608,7 @@ GameObject:
   - component: {fileID: 1141083826}
   - component: {fileID: 1141083825}
   - component: {fileID: 1141083824}
+  - component: {fileID: 1141083828}
   m_Layer: 5
   m_Name: StatsButton
   m_TagString: Untagged
@@ -5637,6 +5718,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -270}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1141083828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141083823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1204495831
 GameObject:
   m_ObjectHideFlags: 0
@@ -6186,6 +6282,7 @@ GameObject:
   - component: {fileID: 1270786180}
   - component: {fileID: 1270786179}
   - component: {fileID: 1270786178}
+  - component: {fileID: 1270786182}
   m_Layer: 5
   m_Name: PlayButton
   m_TagString: Untagged
@@ -6295,6 +6392,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 90}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1270786182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270786177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!114 &1306577961
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6533,6 +6645,7 @@ GameObject:
   - component: {fileID: 1393155143}
   - component: {fileID: 1393155142}
   - component: {fileID: 1393155141}
+  - component: {fileID: 1393155145}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -6642,6 +6755,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -150}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1393155145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1393155140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1397840939
 GameObject:
   m_ObjectHideFlags: 0
@@ -7003,6 +7131,7 @@ GameObject:
   - component: {fileID: 1418864099}
   - component: {fileID: 1418864098}
   - component: {fileID: 1418864097}
+  - component: {fileID: 1418864100}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -7112,6 +7241,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1418864095}
   m_CullTransparentMesh: 1
+--- !u!114 &1418864100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1418864095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!114 &1436933470
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7720,6 +7864,7 @@ GameObject:
   - component: {fileID: 1529996862}
   - component: {fileID: 1529996861}
   - component: {fileID: 1529996860}
+  - component: {fileID: 1529996864}
   m_Layer: 5
   m_Name: ShopButton
   m_TagString: Untagged
@@ -7829,6 +7974,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -30}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1529996864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529996859}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &1561480288
 GameObject:
   m_ObjectHideFlags: 0
@@ -8848,6 +9008,7 @@ GameObject:
   - component: {fileID: 1918475093}
   - component: {fileID: 1918475092}
   - component: {fileID: 1918475091}
+  - component: {fileID: 1918475095}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -8957,6 +9118,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -470}
   m_SizeDelta: {x: 460, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1918475095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1918475090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!114 &1955411849
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9876,6 +10052,7 @@ GameObject:
   - component: {fileID: 1990749213}
   - component: {fileID: 1990749212}
   - component: {fileID: 1990749211}
+  - component: {fileID: 1990749214}
   m_Layer: 5
   m_Name: BuyButton
   m_TagString: Untagged
@@ -9985,6 +10162,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1990749209}
   m_CullTransparentMesh: 1
+--- !u!114 &1990749214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1990749209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!114 &2024958400
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10149,6 +10341,53 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2056935302}
   m_CullTransparentMesh: 1
+--- !u!1 &2064664954
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2064664956}
+  - component: {fileID: 2064664955}
+  m_Layer: 0
+  m_Name: Menu Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2064664955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2064664954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 263743c82322f934c855b59f0ddc53bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Audio.MusicCue
+  loop: {fileID: 0}
+  startSting: {fileID: 8300000, guid: 72d56b679286077419e516f2d3da8248, type: 3}
+  stingVolume: 0.5
+--- !u!4 &2064664956
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2064664954}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2116121970
 GameObject:
   m_ObjectHideFlags: 0
@@ -10505,3 +10744,4 @@ SceneRoots:
   - {fileID: 1731825552}
   - {fileID: 179393805}
   - {fileID: 1767299728}
+  - {fileID: 2064664956}

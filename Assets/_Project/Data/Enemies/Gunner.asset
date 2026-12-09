@@ -18,6 +18,7 @@ MonoBehaviour:
   maxHp: 30
   moveSpeed: 1.8
   contactDamage: 10
+  explosionSize: 1.2
   drop: 1
   rareDrop: 2
   rareDropChance: 0.05

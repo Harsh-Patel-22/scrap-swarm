@@ -19,6 +19,9 @@ namespace ScrapSwarm.Data
         [Tooltip("Damage dealt to the player on touch.")]
         public float contactDamage = 10f;
 
+        [Tooltip("Size of the death explosion. 1 = a Drone; the Titan uses about 4.")]
+        public float explosionSize = 1f;
+
         [Header("Scrap drop")]
         public ScrapSize drop = ScrapSize.Small;
 

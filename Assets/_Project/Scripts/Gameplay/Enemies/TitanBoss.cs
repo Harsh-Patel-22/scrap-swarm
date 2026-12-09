@@ -200,6 +200,7 @@ namespace ScrapSwarm.Gameplay
                         else
                         {
                             SummonDrones();
+                            GameEvents.RaiseBossAttack(TitanAttack.SummonDrones);
                             FinishAttack();
                         }
                     }
@@ -210,6 +211,7 @@ namespace ScrapSwarm.Gameplay
                     if (modeTimer <= 0f)
                     {
                         FireRing(ringsFired);
+                        GameEvents.RaiseBossAttack(TitanAttack.RadialBurst);
                         ringsFired++;
                         modeTimer = ringInterval;
                         if (ringsFired >= CurrentPhase.burstRings)
@@ -226,6 +228,7 @@ namespace ScrapSwarm.Gameplay
                     if (modeTimer <= 0f)
                     {
                         SetMode(Mode.Charging, chargeTime);
+                        GameEvents.RaiseBossAttack(TitanAttack.Charge);
                     }
 
                     break;

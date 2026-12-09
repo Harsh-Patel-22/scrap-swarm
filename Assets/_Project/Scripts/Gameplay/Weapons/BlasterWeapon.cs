@@ -32,9 +32,10 @@ namespace ScrapSwarm.Gameplay
             }
 
             Vector2 direction = (target.Position - origin).normalized;
+            Vector2 muzzle = origin + direction * muzzleOffset;
             Projectile bolt = projectiles.Get();
-            bolt.Launch(projectiles, origin + direction * muzzleOffset, direction,
-                stats.projectileSpeed, Damage, stats.range, stats.knockback);
+            bolt.Launch(projectiles, muzzle, direction, stats.projectileSpeed, Damage, stats.range, stats.knockback);
+            AnnounceShot(muzzle, direction);
             return true;
         }
     }

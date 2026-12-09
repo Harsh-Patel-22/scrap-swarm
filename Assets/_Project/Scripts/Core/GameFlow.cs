@@ -12,7 +12,7 @@ namespace ScrapSwarm.Core
     /// The run's conductor in the Game scene. Owns the GameStateMachine and its states (GameStates.cs), turns
     /// gameplay events (player died, boss defeated) and input (pause) into state changes, and gives the states
     /// what they need: the wave clock, run progression and the screens.
-    /// It is the only code that sets Time.timeScale during a run, through the states' Enter and Exit.
+    /// It is the only code that sets Time.timeScale during a run: through the states' Enter and Exit, and for hit-stop.
     /// </summary>
     public class GameFlow : MonoBehaviour
     {
@@ -27,8 +27,15 @@ namespace ScrapSwarm.Core
 
         [SerializeField] private int countdownSeconds = 3;
 
-        [Tooltip("Seconds (real time) between the player's death and the Game Over screen.")]
-        [SerializeField] private float deathBeat = 1.5f;
+        // Renamed from the M4 deathBeat (1.5 s at full speed), so scenes pick up the new 0.5 s default.
+        [Tooltip("Seconds (real time) of slow motion after the player dies, before the Dead screen.")]
+        [SerializeField] private float deathSlowMoTime = 0.5f;
+
+        [Tooltip("Time scale during the death beat.")]
+        [SerializeField] private float deathSlowMoScale = 0.3f;
+
+        [Tooltip("Seconds (real time) the game freezes on a vent or a boss phase change, to make the hit land.")]
+        [SerializeField] private float hitStopTime = 0.04f;
 
         [Tooltip("Seconds (real time) of slow motion after the boss dies, before the Victory screen.")]
         [SerializeField] private float victoryBeat = 1.2f;
@@ -38,13 +45,15 @@ namespace ScrapSwarm.Core
         // Indexed by GameStateId, so ChangeState(GameStateId.Playing) finds the instance without a lookup table.
         private IGameState[] states;
         private InputAction pauseAction;
+        private float hitStopLeft;
 
         internal WaveDirector Waves => waves;
         internal RunProgression Progression => progression;
         internal CountdownView Countdown => countdown;
         internal PauseScreen Pause => pauseScreen;
         internal int CountdownSeconds => countdownSeconds;
-        internal float DeathBeat => deathBeat;
+        internal float DeathSlowMoTime => deathSlowMoTime;
+        internal float DeathSlowMoScale => deathSlowMoScale;
         internal float VictoryBeat => victoryBeat;
 
         /// <summary>Set once the boss warning has started, so it only happens once per run.</summary>
@@ -91,6 +100,8 @@ namespace ScrapSwarm.Core
             GameEvents.OnPlayerDied += HandlePlayerDied;
             GameEvents.OnBossDefeated += HandleBossDefeated;
             GameEvents.OnEnemyKilled += HandleEnemyKilled;
+            GameEvents.OnVented += HandleVented;
+            GameEvents.OnBossPhaseChanged += HandleBossPhaseChanged;
         }
 
         private void OnDisable()
@@ -99,6 +110,8 @@ namespace ScrapSwarm.Core
             GameEvents.OnPlayerDied -= HandlePlayerDied;
             GameEvents.OnBossDefeated -= HandleBossDefeated;
             GameEvents.OnEnemyKilled -= HandleEnemyKilled;
+            GameEvents.OnVented -= HandleVented;
+            GameEvents.OnBossPhaseChanged -= HandleBossPhaseChanged;
         }
 
         private void OnDestroy()
@@ -120,11 +133,14 @@ namespace ScrapSwarm.Core
             }
 
             HandleDebugKeys();
+            TickHitStop();
             machine.Tick(Mathf.Min(Time.unscaledDeltaTime, MaxTickStep));
         }
 
         internal void ChangeState(GameStateId id)
         {
+            // A state change ends any hit-stop; the new state's Enter sets the time scale it needs.
+            hitStopLeft = 0f;
             machine.ChangeState(states[(int)id]);
         }
 
@@ -177,6 +193,47 @@ namespace ScrapSwarm.Core
         }
 
         private void HandleEnemyKilled(EnemyData enemy, Vector2 position) => Kills++;
+
+        private void HandleVented(float heat) => HitStop();
+
+        private void HandleBossPhaseChanged(int phase)
+        {
+            // Phase 1 is announced when the boss spawns; only real changes get the freeze.
+            if (phase > 1)
+            {
+                HitStop();
+            }
+        }
+
+        /// <summary>
+        /// Freezes the game for a few frames (spec 7: 0.04 s). Only during live play, where the time scale is 1;
+        /// on frozen or slow-motion screens it would fight the state's own time scale.
+        /// </summary>
+        private void HitStop()
+        {
+            if (!IsIn(GameStateId.Playing) && !IsIn(GameStateId.BossIntro))
+            {
+                return;
+            }
+
+            hitStopLeft = hitStopTime;
+            Time.timeScale = 0f;
+        }
+
+        private void TickHitStop()
+        {
+            if (hitStopLeft <= 0f)
+            {
+                return;
+            }
+
+            // Real time, because game time is stopped.
+            hitStopLeft -= Time.unscaledDeltaTime;
+            if (hitStopLeft <= 0f)
+            {
+                Time.timeScale = 1f;
+            }
+        }
 
         private static void Retry()
         {

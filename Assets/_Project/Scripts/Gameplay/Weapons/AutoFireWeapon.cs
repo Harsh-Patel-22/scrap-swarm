@@ -1,3 +1,4 @@
+using ScrapSwarm.Core;
 using ScrapSwarm.Data;
 using UnityEngine;
 
@@ -44,5 +45,8 @@ namespace ScrapSwarm.Gameplay
 
         /// <summary>Fire one shot if there's something to shoot. Returns false if nothing was fired.</summary>
         protected abstract bool TryFire();
+
+        /// <summary>Tells listeners (muzzle flash, sounds) that a shot left the muzzle.</summary>
+        protected void AnnounceShot(Vector2 muzzle, Vector2 direction) => GameEvents.RaiseWeaponFired(data, muzzle, direction);
     }
 }

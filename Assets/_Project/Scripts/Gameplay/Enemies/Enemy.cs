@@ -7,7 +7,7 @@ namespace ScrapSwarm.Gameplay
     /// <summary>
     /// A pooled enemy. The base class is the Drone: it chases the player. Dasher and Gunner override the
     /// hooks below (OnSpawned, GetMoveVelocity, Tick, FacingDirection, OnDamaged, OnDied) and keep the shared parts here:
-    /// health, knockback, hit feedback, pooling and registry membership.
+    /// health, knockback, hit feedback (white flash, scale punch, damage number), pooling and registry membership.
     /// Physics: a Dynamic Rigidbody2D with gravity off. Its velocity is set every physics step, but being
     /// Dynamic it still collides with (and pushes against) the player. Enemy–enemy collisions are turned
     /// off in the Layer Collision Matrix, so a crowd costs no contact solving.
@@ -15,12 +15,16 @@ namespace ScrapSwarm.Gameplay
     [RequireComponent(typeof(Rigidbody2D))]
     public class Enemy : MonoBehaviour
     {
-        private const float HitPunchDuration = 0.08f;
+        // Spec 4.7: the white flash lasts 0.08 s; the scale punch uses the same timer.
+        private const float HitFlashDuration = 0.08f;
 
         // Beyond this distance each enemy aims at its own point near the target; closer in it aims straight at it.
         private const float DirectChaseDistance = 2f;
 
         [SerializeField] protected SpriteRenderer spriteRenderer;
+
+        [Tooltip("Swapped in for a moment when hit: a white silhouette (shader ScrapSwarm/Sprite Flash).")]
+        [SerializeField] private Material hitFlashMaterial;
 
         [Tooltip("How fast knockback wears off, in units/s².")]
         [SerializeField] private float knockbackRecovery = 20f;
@@ -39,6 +43,7 @@ namespace ScrapSwarm.Gameplay
         private Rigidbody2D body;
         private Transform visual;
         private Vector3 visualBaseScale;
+        private Material normalMaterial;
 
         private EnemyData data;
         private EnemyContext context;
@@ -64,6 +69,7 @@ namespace ScrapSwarm.Gameplay
             body = GetComponent<Rigidbody2D>();
             visual = spriteRenderer.transform;
             visualBaseScale = visual.localScale;
+            normalMaterial = spriteRenderer.sharedMaterial;
         }
 
         private void OnEnable() => EnemyRegistry.Register(this);
@@ -83,8 +89,7 @@ namespace ScrapSwarm.Gameplay
             body.linearVelocity = Vector2.zero;
 
             knockbackVelocity = Vector2.zero;
-            hitPunchTimer = 0f;
-            visual.localScale = visualBaseScale;
+            EndHitFlash(); // a pooled enemy may have died mid-flash
             spriteRenderer.color = Color.white;
             targetOffset = Random.insideUnitCircle * targetSpread;
 
@@ -136,7 +141,7 @@ namespace ScrapSwarm.Gameplay
                 hitPunchTimer -= deltaTime;
                 if (hitPunchTimer <= 0f)
                 {
-                    visual.localScale = visualBaseScale;
+                    EndHitFlash();
                 }
             }
 
@@ -173,9 +178,17 @@ namespace ScrapSwarm.Gameplay
 
             knockbackVelocity += knockback * knockbackTaken;
 
-            // A quick scale punch reads as a hit. The white flash shader comes with the polish pass (M6).
-            hitPunchTimer = HitPunchDuration;
+            // A white flash and a quick scale punch read as a hit, even in a crowd.
+            // The flash swaps the material rather than setting a per-renderer property: a shared material keeps
+            // sprites batching together (all flashing enemies share one material, all others another).
+            hitPunchTimer = HitFlashDuration;
             visual.localScale = visualBaseScale * hitPunchScale;
+            if (hitFlashMaterial != null)
+            {
+                spriteRenderer.sharedMaterial = hitFlashMaterial;
+            }
+
+            GameEvents.RaiseEnemyHit(body.position, amount);
 
             if (health.TakeDamage(amount))
             {
@@ -185,6 +198,13 @@ namespace ScrapSwarm.Gameplay
             {
                 OnDamaged();
             }
+        }
+
+        private void EndHitFlash()
+        {
+            hitPunchTimer = 0f;
+            visual.localScale = visualBaseScale;
+            spriteRenderer.sharedMaterial = normalMaterial;
         }
 
         /// <summary>Called after a hit that didn't kill. The boss uses it for its health bar and phases.</summary>

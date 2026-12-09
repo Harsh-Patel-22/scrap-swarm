@@ -112,6 +112,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Gameplay.TitanBoss
   spriteRenderer: {fileID: 8065557933471174729}
+  hitFlashMaterial: {fileID: 2100000, guid: d2dc76110098845449a9e119ba1e0d6e, type: 2}
   knockbackRecovery: 20
   targetSpread: 1.2
   hitPunchScale: 1.05

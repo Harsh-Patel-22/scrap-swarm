@@ -1634,6 +1634,7 @@ GameObject:
   - component: {fileID: 7251329920484671486}
   - component: {fileID: 4419436414603582998}
   - component: {fileID: 1487339132756018154}
+  - component: {fileID: 9119135719237883591}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -1743,6 +1744,21 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &9119135719237883591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4675778810320536979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1662ea94ee5f4064892297006372f05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.ButtonFeedback
+  clickSound: {fileID: 11400000, guid: 33890ad5b5336584b92245bfa9fb5afa, type: 2}
+  punchScale: 1.1
+  punchTime: 0.15
 --- !u!1 &6184958128901875085
 GameObject:
   m_ObjectHideFlags: 0
