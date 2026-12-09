@@ -149,7 +149,11 @@ namespace ScrapSwarm.Progression
 
         private void Pick(int index)
         {
-            Apply(offers[index]);
+            UpgradeOffer offer = offers[index];
+            Apply(offer);
+
+            // With several pending levels, the first screen is for the oldest one: level - pending + 1.
+            GameEvents.RaiseUpgradePicked(xp.Level - pendingLevelUps + 1, OfferId(offer));
             pendingLevelUps--;
 
             if (pendingLevelUps > 0)
@@ -162,6 +166,19 @@ namespace ScrapSwarm.Progression
             Action finished = onChoicesFinished;
             onChoicesFinished = null;
             finished?.Invoke();
+        }
+
+        private static string OfferId(UpgradeOffer offer)
+        {
+            switch (offer.Type)
+            {
+                case OfferType.Coins:
+                    return "coins";
+                case OfferType.Heal:
+                    return "heal";
+                default:
+                    return offer.Id;
+            }
         }
 
         private void Reroll()
@@ -226,9 +243,10 @@ namespace ScrapSwarm.Progression
             }
         }
 
+        // ">" rather than an arrow: the Kenney fonts have no arrow glyph (U+2192), and TMP would show a blank instead.
         private static string LevelText(UpgradeOffer offer)
         {
-            return offer.FromLevel == 0 ? "New" : "Lv " + offer.FromLevel + " → " + (offer.FromLevel + 1);
+            return offer.FromLevel == 0 ? "New" : "Lv " + offer.FromLevel + " > " + (offer.FromLevel + 1);
         }
 
         private void RaiseRunCoins()

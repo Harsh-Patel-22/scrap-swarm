@@ -7,7 +7,7 @@ namespace ScrapSwarm.Core
     //   Countdown → Playing ⇄ Paused
     //   Playing → LevelUp → Playing
     //   Playing → BossIntro → Playing
-    //   Playing / BossIntro → Dead → GameOver   (M7 adds Revive → Playing)
+    //   Playing / BossIntro → Dead → (Revive → back to the state the player died in) | GameOver
     //   Playing → Victory
 
     /// <summary>"3, 2, 1" with the game frozen, then "GO!".</summary>
@@ -51,6 +51,7 @@ namespace ScrapSwarm.Core
         {
             flow.Countdown.Show("GO!", 0.6f);
             Time.timeScale = 1f;
+            GameEvents.RaiseRunStarted();
         }
     }
 
@@ -158,6 +159,13 @@ namespace ScrapSwarm.Core
         public void Enter()
         {
             Time.timeScale = 1f; // every state sets its own time scale, so a hit-stop can never leave it at 0
+
+            // Entered again after a revive (the player died during the warning): the warning is already up.
+            if (flow.BossStarted)
+            {
+                return;
+            }
+
             flow.BossStarted = true;
             flow.Waves.StopWaves();
             GameEvents.RaiseBossIncoming(Mathf.Max(0f, flow.Waves.Profile.bossTime - flow.Waves.Elapsed));
@@ -178,12 +186,15 @@ namespace ScrapSwarm.Core
     }
 
     /// <summary>
-    /// The death beat: half a second of slow motion (spec 7), then Game Over. M7 shows the revive offer after it.
+    /// The death beat: half a second of slow motion (spec 7). Then, if the revive is still unused this run and an
+    /// ad is ready, the game freezes on the Dead screen ("Revive? (watch ad)" or "Give up"); otherwise Game Over.
+    /// The GameFlow handles the two buttons.
     /// </summary>
     internal sealed class DeadState : IGameState
     {
         private readonly GameFlow flow;
         private float timeLeft;
+        private bool offering;
 
         public DeadState(GameFlow flow) => this.flow = flow;
 
@@ -193,19 +204,36 @@ namespace ScrapSwarm.Core
         {
             Time.timeScale = flow.DeathSlowMoScale;
             timeLeft = flow.DeathSlowMoTime;
+            offering = false;
         }
 
         public void Tick(float unscaledDeltaTime)
         {
+            if (offering)
+            {
+                return; // waiting for the player's choice
+            }
+
             timeLeft -= unscaledDeltaTime;
-            if (timeLeft <= 0f)
+            if (timeLeft > 0f)
+            {
+                return;
+            }
+
+            if (!flow.CanOfferRevive)
             {
                 flow.ChangeState(GameStateId.GameOver);
+                return;
             }
+
+            offering = true;
+            Time.timeScale = 0f;
+            flow.DeadScreen.Show();
         }
 
         public void Exit()
         {
+            flow.DeadScreen.Hide();
         }
     }
 

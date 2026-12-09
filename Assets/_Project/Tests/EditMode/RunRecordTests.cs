@@ -45,5 +45,19 @@ namespace ScrapSwarm.Tests
             Assert.That(save.stats.bestTime, Is.EqualTo(200));
             Assert.That(save.stats.runs, Is.EqualTo(2));
         }
+
+        [Test]
+        public void ApplyDoubleCoins_BanksTheRunsCoinsAgainWithoutCountingAnotherRun()
+        {
+            var save = new SaveData { coins = 10 };
+            RunSummary run = Run(false, 120, 80, 40);
+            RunRecord.Apply(save, run);
+
+            RunRecord.ApplyDoubleCoins(save, run);
+
+            Assert.That(save.coins, Is.EqualTo(90));
+            Assert.That(save.stats.runs, Is.EqualTo(1));
+            Assert.That(save.stats.totalKills, Is.EqualTo(80));
+        }
     }
 }

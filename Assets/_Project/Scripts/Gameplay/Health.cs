@@ -48,6 +48,20 @@ namespace ScrapSwarm.Gameplay
             Current += amount;
         }
 
+        /// <summary>
+        /// Brings a dead health back to <paramref name="fraction"/> of max (at least 1 HP). Does nothing while alive:
+        /// healing a living player is Heal's job.
+        /// </summary>
+        public void Revive(float fraction)
+        {
+            if (!IsDead)
+            {
+                return;
+            }
+
+            Current = Mathf.Clamp(Max * fraction, 1f, Max);
+        }
+
         public void Heal(float amount)
         {
             if (IsDead || amount <= 0f)

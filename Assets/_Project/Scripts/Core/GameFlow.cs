@@ -1,3 +1,4 @@
+using ScrapSwarm.Ads;
 using ScrapSwarm.Data;
 using ScrapSwarm.Gameplay;
 using ScrapSwarm.Progression;
@@ -24,6 +25,8 @@ namespace ScrapSwarm.Core
         [SerializeField] private CountdownView countdown;
         [SerializeField] private PauseScreen pauseScreen;
         [SerializeField] private RunEndScreen endScreen;
+        [SerializeField] private DeadScreen deadScreen;
+        [SerializeField] private PlayerHealth player;
 
         [SerializeField] private int countdownSeconds = 3;
 
@@ -40,21 +43,38 @@ namespace ScrapSwarm.Core
         [Tooltip("Seconds (real time) of slow motion after the boss dies, before the Victory screen.")]
         [SerializeField] private float victoryBeat = 1.2f;
 
+        [Tooltip("Share of max HP the rewarded revive restores (spec 4.11: 50 %).")]
+        [SerializeField, Range(0.1f, 1f)] private float reviveHealth = 0.5f;
+
+        [Tooltip("Seconds of invulnerability after a revive, longer than a normal hit's, to get clear of the swarm.")]
+        [SerializeField] private float reviveInvulnerability = 2f;
+
         private readonly GameStateMachine machine = new GameStateMachine();
 
         // Indexed by GameStateId, so ChangeState(GameStateId.Playing) finds the instance without a lookup table.
         private IGameState[] states;
         private InputAction pauseAction;
         private float hitStopLeft;
+        private PlayerHeat playerHeat;
+
+        // Revive and Double Coins are each offered once: once per run, and once per end screen.
+        private bool reviveUsed;
+        private bool coinsDoubled;
+        private GameStateId stateBeforeDeath;
+        private RunSummary lastRun;
 
         internal WaveDirector Waves => waves;
         internal RunProgression Progression => progression;
         internal CountdownView Countdown => countdown;
         internal PauseScreen Pause => pauseScreen;
+        internal DeadScreen DeadScreen => deadScreen;
         internal int CountdownSeconds => countdownSeconds;
         internal float DeathSlowMoTime => deathSlowMoTime;
         internal float DeathSlowMoScale => deathSlowMoScale;
         internal float VictoryBeat => victoryBeat;
+
+        /// <summary>The Dead screen is offered only while the revive is unused and an ad can be shown (spec 4.11).</summary>
+        internal bool CanOfferRevive => !reviveUsed && RewardedAd.IsReady;
 
         /// <summary>Set once the boss warning has started, so it only happens once per run.</summary>
         internal bool BossStarted { get; set; }
@@ -91,7 +111,11 @@ namespace ScrapSwarm.Core
             pauseAction.AddBinding("<Gamepad>/start");
 
             pauseScreen.Bind(TogglePause, TogglePause, QuitToMenu);
-            endScreen.Bind(Retry, QuitToMenu);
+            endScreen.Bind(Retry, QuitToMenu, WatchAdForDoubleCoins);
+            deadScreen.Bind(WatchAdForRevive, GiveUp);
+
+            // Same object as PlayerHealth; looked up once here, never in a loop.
+            playerHeat = player.GetComponent<PlayerHeat>();
         }
 
         private void OnEnable()
@@ -158,8 +182,89 @@ namespace ScrapSwarm.Core
                 scrap,
                 RunRewards.CoinsEarned(scrap, victory, progression.BonusCoins));
 
+            lastRun = summary;
             GameEvents.RaiseRunEnded(summary);
-            endScreen.Show(summary);
+            endScreen.Show(summary, summary.CoinsEarned > 0 && RewardedAd.IsReady);
+        }
+
+        // ---------- Rewarded ads (spec 4.11) ----------
+
+        private void WatchAdForRevive()
+        {
+            if (!IsIn(GameStateId.Dead))
+            {
+                return;
+            }
+
+            deadScreen.Hide();
+            RewardedAd.Show(RewardedAd.Revive, rewarded =>
+            {
+                // The ad runs for seconds; make sure this object and the Dead state are still there.
+                if (this == null || !IsIn(GameStateId.Dead))
+                {
+                    return;
+                }
+
+                if (rewarded)
+                {
+                    Revive();
+                }
+                else if (CanOfferRevive)
+                {
+                    deadScreen.Show(); // the ad failed but another may work: let the player choose again
+                }
+                else
+                {
+                    ChangeState(GameStateId.GameOver);
+                }
+            });
+        }
+
+        private void Revive()
+        {
+            reviveUsed = true;
+            player.Revive(reviveHealth, reviveInvulnerability);
+
+            // Back to where the player died, so a death during the boss warning still spawns the boss.
+            ChangeState(stateBeforeDeath);
+
+            // After the state change: the vent's hit-stop and shake only run during live play.
+            playerHeat.FreeVent();
+        }
+
+        private void GiveUp()
+        {
+            if (IsIn(GameStateId.Dead))
+            {
+                ChangeState(GameStateId.GameOver);
+            }
+        }
+
+        private void WatchAdForDoubleCoins()
+        {
+            if (coinsDoubled)
+            {
+                return;
+            }
+
+            RewardedAd.Show(RewardedAd.DoubleCoins, rewarded =>
+            {
+                if (this == null)
+                {
+                    return;
+                }
+
+                if (!rewarded)
+                {
+                    endScreen.SetDoubleCoinsOffered(RewardedAd.IsReady);
+                    return;
+                }
+
+                coinsDoubled = true;
+                RunRecord.ApplyDoubleCoins(Services.Save.Data, lastRun);
+                Services.Save.Save();
+                endScreen.ShowCoinsDoubled();
+            });
         }
 
         private void TogglePause()
@@ -180,6 +285,7 @@ namespace ScrapSwarm.Core
         {
             if (IsIn(GameStateId.Playing) || IsIn(GameStateId.BossIntro))
             {
+                stateBeforeDeath = machine.CurrentId.Value;
                 ChangeState(GameStateId.Dead);
             }
         }
@@ -268,6 +374,13 @@ namespace ScrapSwarm.Core
             if (keyboard.f2Key.wasPressedThisFrame && Boss != null && Boss.Data != null)
             {
                 Boss.TakeDamage(Boss.Data.maxHp * 0.1f, Vector2.zero);
+            }
+
+            // F3: pretend no ad is loaded (or loaded again), to test that the ad buttons hide.
+            if (keyboard.f3Key.wasPressedThisFrame && Services.Ads is MockAdService mockAds)
+            {
+                mockAds.Available = !mockAds.Available;
+                Debug.Log("[Debug] F3: mock ads " + (mockAds.Available ? "available." : "unavailable."));
             }
 #endif
         }

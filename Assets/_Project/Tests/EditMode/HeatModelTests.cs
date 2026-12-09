@@ -184,5 +184,29 @@ namespace ScrapSwarm.Tests
             Assert.AreEqual(HeatModel.VentRadius(75f), blast.Radius, Tolerance);
             Assert.AreEqual(HeatModel.VentDamage(75f), blast.Damage, Tolerance);
         }
+
+        [Test]
+        public void ForceVent_IsAFullSizeBlastWhateverTheHeat()
+        {
+            heat.AddHeat(10f); // well under the vent threshold
+
+            VentBlast blast = heat.ForceVent();
+
+            Assert.AreEqual(HeatModel.VentRadius(HeatModel.MaxHeat), blast.Radius, Tolerance);
+            Assert.AreEqual(HeatModel.VentDamage(HeatModel.MaxHeat), blast.Damage, Tolerance);
+            Assert.AreEqual(0f, heat.Heat, Tolerance);
+        }
+
+        [Test]
+        public void ForceVent_EndsAnOverheatAndStartsNoCooldown()
+        {
+            heat.AddHeat(100f);
+
+            heat.ForceVent();
+
+            Assert.IsFalse(heat.IsOverheated);
+            Assert.IsTrue(heat.CanFire);
+            Assert.AreEqual(0f, heat.VentCooldownLeft, Tolerance);
+        }
     }
 }

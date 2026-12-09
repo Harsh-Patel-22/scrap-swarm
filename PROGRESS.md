@@ -11,6 +11,7 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M4 Boss, victory and defeat | Done (committed) |
 | M5 Save, coins, shop, settings | Done (committed) |
 | M6 Polish and audio | Done (committed) |
+| M7 Rewarded ads and analytics | Done (committed) |
 
 ---
 
@@ -140,7 +141,7 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 - **Run flow:** `RunProgression` turns scrap into XP, raises `OnXpChanged` and `OnLevelUp`, sets `timeScale` to 0, rolls cards, applies the pick, and opens one screen per level gained. It has a reroll count (0 until M5) and an optional fixed seed for testing.
 - **UI:**
   - `LevelUpScreen` shows 3 cards and a Reroll button (hidden at 0). It uses unscaled time, has a 0.35 s input delay, and selects the first card for gamepad and keyboard.
-  - `LevelUpCardView` / `CardContent` show the icon, name, "Lv 2 → 3" or "New", the description and the rarity colour.
+  - `LevelUpCardView` / `CardContent` show the icon, name, "Lv 2 > 3" (the Kenney fonts have no arrow glyph) or "New", the description and the rarity colour.
   - `XpBarView` shows the XP bar and "Lv N".
 - **Data** (made by the setup script):
   - `Data/Weapons/Scatter.asset` (Rare): 3→7 pellets, 6 damage, 1 shot/s, heat 8, range 6, 40° cone.
@@ -497,3 +498,67 @@ Feedback: the 8-bit jingles felt off, and the mix felt saturated. Both were chec
 
 ### Next: M7
 `IAdService` and `MockAdService` (full-screen "AD (test)" panel, 3 s countdown), the Revive placement on the Dead screen (50 % HP plus a free vent shockwave, once per run) and Double Coins on the end screen, and `DebugAnalyticsService` logging the spec 4.12 events.
+
+
+## M7: Rewarded ads (mock) and analytics
+
+### What was built
+- **`Ads/IAdService`** (`IsRewardedReady`, `ShowRewarded(Action<bool>)`), as spec 4.11 describes. Gameplay only sees this interface.
+- **`Ads/MockAdService`**, the default everywhere until M8:
+  - A full-screen "AD (test)" panel with a 3-second countdown, then success.
+  - It lives on the persistent `[Services]` object and builds its own panel in code (canvas sort order 1000, blocks clicks). The services are created in code and must work from any scene, so the panel couldn't be a scene object; a placeholder doesn't need a prefab.
+  - It runs on unscaled time (ads play on frozen screens), pauses all audio like a real ad, and clears the UI selection so Enter or gamepad South can't click a button underneath.
+  - `Available` pretends no ad is loaded. Editor key **F3** in the Game scene toggles it, to test that the ad buttons hide.
+- **`Ads/RewardedAd`**: the two placement ids (`revive`, `double_coins`) and the one `Show` method every placement uses, which logs `ad_rewarded {placement}` on success.
+- **`Analytics/`** (a new folder next to `Ads/`):
+  - `IAnalyticsService.LogEvent(name, params AnalyticsParam[])`, the event-plus-parameters shape most SDKs use.
+  - `DebugAnalyticsService` writes `[Analytics] level_up {level: 3, pickedUpgradeId: thrusters}` to the Console.
+  - `AnalyticsReporter` (on `[Services]`) turns GameEvents into analytics events, so gameplay code never calls analytics:
+
+| Event | Comes from |
+|---|---|
+| `run_start` | new `GameEvents.OnRunStarted`, raised when the countdown ends |
+| `level_up {level, pickedUpgradeId}` | new `GameEvents.OnUpgradePicked`, raised per card picked (`coins` / `heal` for the fallback cards) |
+| `vent_used {heat}` | `OnVented` (includes the revive's free vent) |
+| `overheat` | `OnOverheated` |
+| `run_end {result, time, level, kills}` | `OnRunEnded` |
+| `ad_rewarded {placement}` | `RewardedAd.Show` |
+
+- **`Services`** now has `Ads` (IAdService) and `Analytics` (IAnalyticsService).
+- **Revive** (once per run, on death):
+  - `DeadState`: after the 0.5 s slow-motion beat, if the revive is unused and an ad is ready, the game freezes on the new **Dead screen** (`UI/DeadScreen`: "Revive? (watch ad)" or "Give up"). Otherwise it goes straight to Game Over: with no ad, there's nothing to offer.
+  - On a watched ad, `GameFlow.Revive()`:
+    - `PlayerHealth.Revive`: 50 % HP (`Health.Revive`), the ship back on, 2 s of invulnerability.
+    - Goes back to the state the player died in. Dying during the boss warning returns to BossIntro, which now skips its setup on re-entry, so the boss still spawns.
+    - `PlayerHeat.FreeVent()` → `HeatModel.ForceVent()`: a full-heat-size blast (radius 6, damage 60) whatever the heat. It ends an overheat and starts no cooldown.
+  - If an ad fails, the Dead screen comes back if another ad is ready, otherwise Game Over.
+- **Double Coins** (end screen):
+  - "Double coins (ad)" shows when the run earned coins and an ad is ready.
+  - A watched ad banks the run's coins a second time (`RunRecord.ApplyDoubleCoins`) and saves. The coin line then reads "+X (doubled)", and the button is gone.
+  - The button hides on click so it can't start two ads.
+- **Tests:**
+  - `Health.Revive`: brings back the dead at a fraction of max; does nothing while alive.
+  - `HeatModel.ForceVent`: full-size blast at low heat; ends an overheat with no cooldown.
+  - `RunRecord.ApplyDoubleCoins`: coins banked again, no extra run counted.
+
+### Files that matter
+- **Ads:** `Scripts/Ads/` (IAdService, MockAdService, RewardedAd).
+- **Analytics:** `Scripts/Analytics/` (IAnalyticsService, DebugAnalyticsService, AnalyticsReporter).
+- **Flow:** `Core/GameFlow.cs` (revive, give up, double coins), `Core/GameStates.cs` (Dead offer, BossIntro re-entry), `Core/Services.cs`, `Core/GameEvents.cs`.
+- **UI:** `UI/DeadScreen.cs`, `UI/RunEndScreen.cs`.
+- **Setup:** `Editor/M7Setup.cs`.
+
+### Manual Editor steps
+1. Let Unity compile.
+2. Run **Scrap Swarm → Setup → 9. Build M7 (rewarded ads and analytics)**. It:
+   - adds the Dead panel and the Double coins button to `FlowScreens.prefab` (Retry and Menu move down a little);
+   - wires `deadScreen` and `player` on Game Flow;
+   - sets TMP's default font to Kenney Future, so the code-built ad panel uses the game font;
+   - replaces "→" with ">" in the level-up card placeholders (the Kenney fonts have no arrow; TMP warned about it).
+
+### Known issues
+- `vent_used` also counts the revive's free vent; those runs also log `ad_rewarded {placement: revive}`.
+- The mock always succeeds; a failed or skipped ad is handled in code but can only be tried with a real SDK (M8).
+
+### Next: M8
+Android build (IL2CPP, ARM64, landscape) with a real rewarded-ad SDK in test mode behind `ADS_REAL`, and a Profiler pass.

@@ -361,6 +361,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 102646feac229cc49b997b76c22cba01, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.CountdownView
+--- !u!114 &179393806 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7249400977549656601, guid: 653fc61a9c1e6d24bba0869837855e6c, type: 3}
+  m_PrefabInstance: {fileID: 179393802}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65e5d9df9b863a44a820145d5becc8cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.UI.DeadScreen
 --- !u!114 &205556965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7884,11 +7895,15 @@ MonoBehaviour:
   countdown: {fileID: 179393805}
   pauseScreen: {fileID: 179393804}
   endScreen: {fileID: 179393803}
+  deadScreen: {fileID: 179393806}
+  player: {fileID: 2116648505}
   countdownSeconds: 3
   deathSlowMoTime: 0.5
   deathSlowMoScale: 0.3
   hitStopTime: 0.04
   victoryBeat: 1.2
+  reviveHealth: 0.5
+  reviveInvulnerability: 2
 --- !u!4 &1079217990
 Transform:
   m_ObjectHideFlags: 0

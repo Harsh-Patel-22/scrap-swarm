@@ -103,6 +103,23 @@ namespace ScrapSwarm.Gameplay
             }
         }
 
+        /// <summary>
+        /// The rewarded revive: back to <paramref name="fraction"/> of max HP, switched back on, and invulnerable for a
+        /// while so enemies still touching the ship can't kill it again at once.
+        /// </summary>
+        public void Revive(float fraction, float invulnerableSeconds)
+        {
+            if (!health.IsDead)
+            {
+                return;
+            }
+
+            health.Revive(fraction);
+            gameObject.SetActive(true);
+            invulnerableTimer = invulnerableSeconds;
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
+        }
+
         /// <summary>Reinforced Hull: more max HP, healing the same amount.</summary>
         public void IncreaseMax(float amount)
         {

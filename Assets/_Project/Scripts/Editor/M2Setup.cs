@@ -360,7 +360,7 @@ namespace ScrapSwarm.Editor
             TextMeshProUGUI title = CreateText("Title", card, "Upgrade", titleFont, 40f, TextMain, TextAlignmentOptions.Center);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -220f), new Vector2(390f, 60f));
 
-            TextMeshProUGUI level = CreateText("Level", card, "Lv 1 → 2", bodyFont, 32f, TextDim, TextAlignmentOptions.Center);
+            TextMeshProUGUI level = CreateText("Level", card, "Lv 1 > 2", bodyFont, 32f, TextDim, TextAlignmentOptions.Center);
             Place(level.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -285f), new Vector2(390f, 44f));
 
             TextMeshProUGUI description = CreateText("Description", card, "What it does.", bodyFont, 30f, TextMain, TextAlignmentOptions.Top);

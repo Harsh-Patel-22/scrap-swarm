@@ -305,7 +305,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Lv 1 \u2192 2"
+  m_text: Lv 1 > 2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}
   m_sharedMaterial: {fileID: 916278978360580025, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}
@@ -2145,7 +2145,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Lv 1 \u2192 2"
+  m_text: Lv 1 > 2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}
   m_sharedMaterial: {fileID: 916278978360580025, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}
@@ -2631,7 +2631,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Lv 1 \u2192 2"
+  m_text: Lv 1 > 2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}
   m_sharedMaterial: {fileID: 916278978360580025, guid: 61c7ad0448f61fa4393698e875da2ba6, type: 2}

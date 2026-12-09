@@ -85,5 +85,28 @@ namespace ScrapSwarm.Tests
             Assert.That(health.Current, Is.EqualTo(35f));
             Assert.That(health.IsDead, Is.False);
         }
+
+        [Test]
+        public void Revive_BringsTheDeadBackAtAFractionOfMax()
+        {
+            var health = new Health(120f);
+            health.TakeDamage(500f);
+
+            health.Revive(0.5f);
+
+            Assert.That(health.IsDead, Is.False);
+            Assert.That(health.Current, Is.EqualTo(60f));
+        }
+
+        [Test]
+        public void Revive_DoesNothingWhileAlive()
+        {
+            var health = new Health(100f);
+            health.TakeDamage(90f);
+
+            health.Revive(0.5f);
+
+            Assert.That(health.Current, Is.EqualTo(10f));
+        }
     }
 }

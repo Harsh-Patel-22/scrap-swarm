@@ -36,6 +36,12 @@ namespace ScrapSwarm.Core
         /// <summary>(xp into level, xp needed for next level, level). Raised on every change, for the HUD.</summary>
         public static event Action<int, int, int> OnXpChanged;
 
+        /// <summary>The countdown ended and the run is live.</summary>
+        public static event Action OnRunStarted;
+
+        /// <summary>(level, upgrade id) for each level-up card picked. The id is "coins" or "heal" for the fallback cards.</summary>
+        public static event Action<int, string> OnUpgradePicked;
+
         /// <summary>The new level. Raised once per level gained, before the level-up cards open.</summary>
         public static event Action<int> OnLevelUp;
 
@@ -71,7 +77,7 @@ namespace ScrapSwarm.Core
         /// <summary>An Arc Mine exploded at this position.</summary>
         public static event Action<Vector2> OnMineExploded;
 
-        /// <summary>The run is over (victory or game over). M5 saves stats from it; M7 logs it.</summary>
+        /// <summary>The run is over (victory or game over). The services save stats from it and log it.</summary>
         public static event Action<RunSummary> OnRunEnded;
 
         /// <summary>Coins this run would bank if it ended now (scrap / 2 + coin cards), for the HUD.</summary>
@@ -88,6 +94,8 @@ namespace ScrapSwarm.Core
         public static void RaiseEnemyHit(Vector2 position, float damage) => OnEnemyHit?.Invoke(position, damage);
         public static void RaiseScrapCollected(int value) => OnScrapCollected?.Invoke(value);
         public static void RaiseXpChanged(int xp, int xpToNext, int level) => OnXpChanged?.Invoke(xp, xpToNext, level);
+        public static void RaiseRunStarted() => OnRunStarted?.Invoke();
+        public static void RaiseUpgradePicked(int level, string upgradeId) => OnUpgradePicked?.Invoke(level, upgradeId);
         public static void RaiseLevelUp(int level) => OnLevelUp?.Invoke(level);
         public static void RaiseHeatChanged(HeatSnapshot heat) => OnHeatChanged?.Invoke(heat);
         public static void RaiseOverheated() => OnOverheated?.Invoke();
@@ -117,6 +125,8 @@ namespace ScrapSwarm.Core
             OnEnemyHit = null;
             OnScrapCollected = null;
             OnXpChanged = null;
+            OnRunStarted = null;
+            OnUpgradePicked = null;
             OnLevelUp = null;
             OnHeatChanged = null;
             OnOverheated = null;

@@ -82,6 +82,18 @@ namespace ScrapSwarm.Gameplay
             Heat = System.Math.Max(0f, Heat - BaseCoolingPerSecond * CoolingMultiplier * deltaTime);
         }
 
+        /// <summary>
+        /// A vent that ignores the rules: no heat threshold, no cooldown, and it ends an overheat. The blast is as big
+        /// as a full-heat vent. It's the revive reward (spec 4.11), clearing space around the player.
+        /// The vent cooldown isn't started, so the player's own next vent isn't delayed by a reward.
+        /// </summary>
+        public VentBlast ForceVent()
+        {
+            Heat = 0f;
+            OverheatTimeLeft = 0f;
+            return new VentBlast(MaxHeat, VentRadius(MaxHeat), VentDamage(MaxHeat));
+        }
+
         /// <summary>Vents if allowed: heat goes to 0 and the cooldown starts. The blast uses the heat before venting.</summary>
         public bool TryVent(out VentBlast blast)
         {

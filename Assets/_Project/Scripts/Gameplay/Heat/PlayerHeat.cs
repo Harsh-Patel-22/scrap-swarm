@@ -78,6 +78,18 @@ namespace ScrapSwarm.Gameplay
                 return;
             }
 
+            Blast(blast);
+        }
+
+        /// <summary>The revive reward: a full-size vent shockwave, whatever the heat or cooldown.</summary>
+        public void FreeVent()
+        {
+            Blast(model.ForceVent());
+            RaiseHeatChanged();
+        }
+
+        private void Blast(VentBlast blast)
+        {
             Vector2 center = transform.position;
             EnemyRegistry.DamageInRadius(center, blast.Radius, blast.Damage, ventKnockback);
             if (ventRing != null)
