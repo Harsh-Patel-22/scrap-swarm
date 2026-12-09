@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 384fb0a9b0bc1de47b0880357c26fc77, type: 3}
+  m_Name: Blaster
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.WeaponData
+  id: blaster
+  displayName: Blaster
+  description: Fires a bolt at the nearest enemy.
+  icon: {fileID: -4854367162513635942, guid: ba05aacd92b506b46bee0990ac56ba0f, type: 3}
+  projectilePrefab: {fileID: 7355893598614610035, guid: eeb6fdf5b0739014faa60d9b743616d3, type: 3}
+  levels:
+  - damage: 10
+    shotsPerSecond: 2
+    range: 8
+    projectileSpeed: 14
+    heatPerShot: 4
+    knockback: 3
+  - damage: 13
+    shotsPerSecond: 2.2
+    range: 8.5
+    projectileSpeed: 14
+    heatPerShot: 4
+    knockback: 3
+  - damage: 16
+    shotsPerSecond: 2.4
+    range: 9
+    projectileSpeed: 14
+    heatPerShot: 4
+    knockback: 3
+  - damage: 20
+    shotsPerSecond: 2.7
+    range: 9.5
+    projectileSpeed: 14
+    heatPerShot: 4
+    knockback: 3
+  - damage: 25
+    shotsPerSecond: 3
+    range: 10
+    projectileSpeed: 14
+    heatPerShot: 4
+    knockback: 3

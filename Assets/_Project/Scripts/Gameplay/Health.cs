@@ -1,0 +1,49 @@
+using UnityEngine;
+
+namespace ScrapSwarm.Gameplay
+{
+    /// <summary>
+    /// Hit points for anything that can die (player and enemies).
+    /// Plain C# rather than a MonoBehaviour, so the rules are unit tested without a scene.
+    /// </summary>
+    public class Health
+    {
+        public float Current { get; private set; }
+        public float Max { get; private set; }
+        public bool IsDead => Current <= 0f;
+
+        public Health(float max)
+        {
+            Reset(max);
+        }
+
+        /// <summary>Full health with a new maximum. Used when a pooled enemy is reused.</summary>
+        public void Reset(float max)
+        {
+            Max = Mathf.Max(1f, max);
+            Current = Max;
+        }
+
+        /// <summary>Returns true only on the hit that kills, so death is handled exactly once.</summary>
+        public bool TakeDamage(float amount)
+        {
+            if (IsDead || amount <= 0f)
+            {
+                return false;
+            }
+
+            Current = Mathf.Max(0f, Current - amount);
+            return IsDead;
+        }
+
+        public void Heal(float amount)
+        {
+            if (IsDead || amount <= 0f)
+            {
+                return;
+            }
+
+            Current = Mathf.Min(Max, Current + amount);
+        }
+    }
+}

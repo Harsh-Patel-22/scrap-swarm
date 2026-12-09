@@ -1,0 +1,98 @@
+using ScrapSwarm.Core;
+using UnityEngine;
+
+namespace ScrapSwarm.Gameplay
+{
+    /// <summary>
+    /// The player's hit points, contact damage from enemies and the short invulnerability after a hit.
+    /// The player side owns contact damage (not each enemy), because the i-frames belong to the player:
+    /// ten drones touching at once still cost one hit per 0.5 s.
+    /// </summary>
+    public class PlayerHealth : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] private float maxHp = 100f;
+
+        [Tooltip("Seconds of invulnerability after taking a hit.")]
+        [SerializeField] private float invulnerabilityTime = 0.5f;
+
+        [Tooltip("Seconds per on/off blink while invulnerable.")]
+        [SerializeField] private float blinkInterval = 0.08f;
+
+        private Health health;
+        private float invulnerableTimer;
+
+        public bool IsDead => health.IsDead;
+
+        private void Awake()
+        {
+            health = new Health(maxHp);
+        }
+
+        private void Start()
+        {
+            // Start, not Awake: by now every listener has subscribed in its OnEnable.
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
+        }
+
+        private void Update()
+        {
+            if (invulnerableTimer <= 0f)
+            {
+                return;
+            }
+
+            invulnerableTimer -= Time.deltaTime;
+
+            // Blink while invulnerable so the player can see the safety window.
+            bool visible = invulnerableTimer <= 0f || Mathf.Repeat(invulnerableTimer, blinkInterval * 2f) < blinkInterval;
+            spriteRenderer.enabled = visible;
+        }
+
+        // Enter covers the first touch; Stay keeps hurting while an enemy stays in contact after the i-frames end.
+        private void OnCollisionEnter2D(Collision2D collision) => TryTakeContactDamage(collision.collider);
+
+        private void OnCollisionStay2D(Collision2D collision) => TryTakeContactDamage(collision.collider);
+
+        private void TryTakeContactDamage(Collider2D other)
+        {
+            if (invulnerableTimer > 0f || health.IsDead)
+            {
+                return; // cheap early-out before the component lookup
+            }
+
+            if (other.TryGetComponent(out Enemy enemy))
+            {
+                TakeDamage(enemy.Data.contactDamage);
+            }
+        }
+
+        public void TakeDamage(float amount)
+        {
+            if (invulnerableTimer > 0f || health.IsDead)
+            {
+                return;
+            }
+
+            bool died = health.TakeDamage(amount);
+            invulnerableTimer = invulnerabilityTime;
+
+            GameEvents.RaisePlayerDamaged(amount);
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
+
+            if (died)
+            {
+                Die();
+            }
+        }
+
+        private void Die()
+        {
+            spriteRenderer.enabled = true;
+            GameEvents.RaisePlayerDied();
+
+            // Switching the player off stops movement, weapons and spawning (they check the player is active).
+            gameObject.SetActive(false);
+        }
+    }
+}

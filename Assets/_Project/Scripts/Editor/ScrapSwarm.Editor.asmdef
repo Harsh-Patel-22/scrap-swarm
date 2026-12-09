@@ -2,7 +2,12 @@
     "name": "ScrapSwarm.Editor",
     "rootNamespace": "ScrapSwarm.Editor",
     "references": [
-        "ScrapSwarm.Runtime"
+        "ScrapSwarm.Runtime",
+        "Unity.Cinemachine",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [
         "Editor"
