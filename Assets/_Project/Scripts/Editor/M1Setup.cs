@@ -337,10 +337,7 @@ namespace ScrapSwarm.Editor
                 eventSystem.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
             }
 
-            if (FindRoot(scene, "Run Flow") == null)
-            {
-                new GameObject("Run Flow").AddComponent<RestartOnPlayerDeath>();
-            }
+            // The run flow (death, restart) is the GameFlow, added by Setup → 6. Build M4.
         }
 
         private static void BuildArena()

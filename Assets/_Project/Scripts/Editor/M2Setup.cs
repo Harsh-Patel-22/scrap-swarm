@@ -47,9 +47,6 @@ namespace ScrapSwarm.Editor
         private const int SortScrap = 5; // under enemies (10), so scrap never hides a threat
 
         // ---------- UI colours ----------
-        private static readonly Color CardNormal = new Color(0.10f, 0.12f, 0.18f, 0.96f);
-        private static readonly Color CardHighlighted = new Color(0.20f, 0.26f, 0.38f, 1f);
-        private static readonly Color CardPressed = new Color(0.28f, 0.36f, 0.52f, 1f);
         private static readonly Color TextMain = new Color(0.92f, 0.95f, 1f);
         private static readonly Color TextDim = new Color(0.70f, 0.76f, 0.86f);
 
@@ -379,26 +376,9 @@ namespace ScrapSwarm.Editor
             return view;
         }
 
-        /// <summary>A button whose background colour changes when highlighted (mouse or gamepad) and pressed.</summary>
         private static Button BuildButton(Transform parent, string name, Vector2 position, Vector2 size, out TextMeshProUGUI label)
         {
-            // White image + colour tint: the tint colours below become the button's actual colours.
-            Image background = CreateImage(name, parent, Color.white);
-            Place(background.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, size);
-
-            var button = background.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            ColorBlock colors = button.colors;
-            colors.normalColor = CardNormal;
-            colors.highlightedColor = CardHighlighted;
-            colors.selectedColor = CardHighlighted;
-            colors.pressedColor = CardPressed;
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-
-            label = CreateText("Label", background.transform, "", titleFont, 36f, TextMain, TextAlignmentOptions.Center);
-            Stretch(label.rectTransform);
-            return button;
+            return CreateButton(parent, name, position, size, titleFont, out label);
         }
 
         // ---------- Game scene ----------

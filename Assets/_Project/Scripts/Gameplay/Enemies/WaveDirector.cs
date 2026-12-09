@@ -8,7 +8,8 @@ namespace ScrapSwarm.Gameplay
     /// <summary>
     /// Runs the clock and decides when and what to spawn, from a WaveProfile: the spawn-rate curve,
     /// the enemy mix unlocked over time, and the swarm bursts. EnemySpawner does the actual spawning.
-    /// The clock uses scaled time, so it stops on the level-up screen.
+    /// The clock uses scaled time, so it stops on the level-up and pause screens.
+    /// The GameFlow reads the clock to start the boss warning, then calls StopWaves and SpawnBoss.
     /// </summary>
     public class WaveDirector : MonoBehaviour
     {
@@ -18,14 +19,26 @@ namespace ScrapSwarm.Gameplay
         [Tooltip("Start the run this many seconds in, to test later waves without waiting. Keep 0 for real runs.")]
         [SerializeField] private float startTime;
 
+        [Tooltip("How far beyond the top of the view the boss appears, in units.")]
+        [SerializeField] private float bossSpawnMargin = 2.5f;
+
         private SwarmBurst[] bursts;
         private int nextBurst;
         private float elapsed;
         private float spawnBudget;
         private int shownSecond = -1;
+        private bool wavesStopped;
 
-        /// <summary>Seconds since the run started (paused time excluded). The boss arrives at 300 in M4.</summary>
+        /// <summary>Seconds since the run started (paused time excluded).</summary>
         public float Elapsed => elapsed;
+
+        public WaveProfile Profile => profile;
+
+        /// <summary>True once the clock reaches the start of the boss warning.</summary>
+        public bool BossWarningDue => profile.boss != null && elapsed >= profile.BossWarningStart;
+
+        /// <summary>True once the clock reaches the boss's arrival time.</summary>
+        public bool BossDue => profile.boss != null && elapsed >= profile.bossTime;
 
         private void Awake()
         {
@@ -41,19 +54,16 @@ namespace ScrapSwarm.Gameplay
             {
                 spawner.Prepare(burst.enemy, burst.count, profile.maxActiveEnemies);
             }
+
+            if (profile.boss != null)
+            {
+                spawner.Prepare(profile.boss, 1, 1); // made at load, so the boss's arrival doesn't hitch
+            }
         }
 
         private void Start()
         {
-            elapsed = startTime;
-
-            // Skip bursts that are already in the past when starting late.
-            while (nextBurst < bursts.Length && bursts[nextBurst].time < startTime)
-            {
-                nextBurst++;
-            }
-
-            RaiseTimer();
+            JumpTo(startTime);
         }
 
         private void Update()
@@ -66,6 +76,11 @@ namespace ScrapSwarm.Gameplay
 
             elapsed += deltaTime;
             RaiseTimer();
+
+            if (wavesStopped)
+            {
+                return; // the clock keeps running for "time survived"; only spawning stops
+            }
 
             while (nextBurst < bursts.Length && elapsed >= bursts[nextBurst].time)
             {
@@ -91,6 +106,31 @@ namespace ScrapSwarm.Gameplay
                     spawner.Spawn(enemy, spawner.RandomSpawnPosition());
                 }
             }
+        }
+
+        /// <summary>
+        /// Moves the clock forward to <paramref name="seconds"/> (never back). Bursts that are now in the past
+        /// are skipped rather than all spawned at once. Used for startTime and the Editor's F1 debug key.
+        /// </summary>
+        public void JumpTo(float seconds)
+        {
+            elapsed = Mathf.Max(elapsed, seconds);
+
+            while (nextBurst < bursts.Length && bursts[nextBurst].time < elapsed)
+            {
+                nextBurst++;
+            }
+
+            RaiseTimer();
+        }
+
+        /// <summary>Ends regular spawning and bursts for the rest of the run (the boss fight has its own adds).</summary>
+        public void StopWaves() => wavesStopped = true;
+
+        /// <summary>Spawns the profile's boss just above the view, so it enters from the top of the screen.</summary>
+        public Enemy SpawnBoss()
+        {
+            return spawner.Spawn(profile.boss, spawner.AboveView(bossSpawnMargin));
         }
 
         private void SpawnBurst(SwarmBurst burst)

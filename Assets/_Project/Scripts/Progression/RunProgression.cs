@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ScrapSwarm.Core;
 using ScrapSwarm.Data;
@@ -8,9 +9,10 @@ using UnityEngine;
 namespace ScrapSwarm.Progression
 {
     /// <summary>
-    /// XP and level-ups for the current run. Collected scrap feeds XpModel; each level gained opens the
-    /// level-up screen with cards from UpgradeRoller, and the picked card is applied to the player's loadout.
-    /// The game is paused (timeScale 0) while choosing. In M4 the GameStateMachine's LevelUp state takes over the pausing.
+    /// XP and level-ups for the current run. Collected scrap feeds XpModel, and each level gained is queued.
+    /// The GameFlow sees the queue (HasPendingLevelUp), enters its LevelUp state (which pauses the game) and calls
+    /// BeginChoosing: the level-up screen shows cards from UpgradeRoller, and the picked card is applied to the
+    /// player's loadout. This class never touches Time.timeScale; the state machine owns pausing.
     /// </summary>
     public class RunProgression : MonoBehaviour
     {
@@ -38,18 +40,19 @@ namespace ScrapSwarm.Progression
         private UpgradeRoller roller;
         private int pendingLevelUps;
         private int rerollsLeft;
-        private bool isChoosing;
+        private Action onChoicesFinished;
 
         public int ScrapCollected => xp.TotalCollected;
+        public int Level => xp.Level;
+
+        /// <summary>Levels gained that still need a card picked.</summary>
+        public bool HasPendingLevelUp => pendingLevelUps > 0;
 
         /// <summary>Coins from "+25 coins" cards this run. Added to the end-of-run coins in M5.</summary>
         public int BonusCoins { get; private set; }
 
         private void Awake()
         {
-            // timeScale survives scene loads; make sure a restarted run never starts paused.
-            Time.timeScale = 1f;
-
             int actualSeed = seed != 0 ? seed : System.Environment.TickCount;
             roller = new UpgradeRoller(new System.Random(actualSeed));
             rerollsLeft = rerollsPerRun;
@@ -93,16 +96,15 @@ namespace ScrapSwarm.Progression
 
             // Several levels from one pickup are offered one screen after another.
             pendingLevelUps += levelsGained;
-            if (!isChoosing)
-            {
-                OpenLevelUp();
-            }
         }
 
-        private void OpenLevelUp()
+        /// <summary>
+        /// Shows the cards for every pending level, one screen after another, then hides the screen and calls
+        /// <paramref name="onFinished"/>. Called by the GameFlow's LevelUp state.
+        /// </summary>
+        public void BeginChoosing(Action onFinished)
         {
-            isChoosing = true;
-            Time.timeScale = 0f;
+            onChoicesFinished = onFinished;
             RollAndShow();
         }
 
@@ -148,9 +150,10 @@ namespace ScrapSwarm.Progression
                 return;
             }
 
-            isChoosing = false;
             screen.Hide();
-            Time.timeScale = 1f;
+            Action finished = onChoicesFinished;
+            onChoicesFinished = null;
+            finished?.Invoke();
         }
 
         private void Reroll()

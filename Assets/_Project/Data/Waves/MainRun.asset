@@ -84,3 +84,6 @@ MonoBehaviour:
   - time: 240
     enemy: {fileID: 11400000, guid: bf5549667b79a01439affea2a724da38, type: 2}
     count: 30
+  boss: {fileID: 11400000, guid: 7ed138db1ef72c1449fa0a1dc16f9e0a, type: 2}
+  bossTime: 300
+  bossWarningTime: 3

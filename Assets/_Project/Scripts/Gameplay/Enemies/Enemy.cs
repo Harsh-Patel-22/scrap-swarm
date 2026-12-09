@@ -6,7 +6,7 @@ namespace ScrapSwarm.Gameplay
 {
     /// <summary>
     /// A pooled enemy. The base class is the Drone: it chases the player. Dasher and Gunner override the
-    /// hooks below (OnSpawned, GetMoveVelocity, Tick, FacingDirection) and keep the shared parts here:
+    /// hooks below (OnSpawned, GetMoveVelocity, Tick, FacingDirection, OnDamaged, OnDied) and keep the shared parts here:
     /// health, knockback, hit feedback, pooling and registry membership.
     /// Physics: a Dynamic Rigidbody2D with gravity off. Its velocity is set every physics step, but being
     /// Dynamic it still collides with (and pushes against) the player. Enemy–enemy collisions are turned
@@ -16,7 +16,6 @@ namespace ScrapSwarm.Gameplay
     public class Enemy : MonoBehaviour
     {
         private const float HitPunchDuration = 0.08f;
-        private const float HitPunchScale = 1.25f;
 
         // Beyond this distance each enemy aims at its own point near the target; closer in it aims straight at it.
         private const float DirectChaseDistance = 2f;
@@ -28,6 +27,12 @@ namespace ScrapSwarm.Gameplay
 
         [Tooltip("Radius of the random offset added to the chase target, so a crowd doesn't form a single-file line.")]
         [SerializeField] private float targetSpread = 1.2f;
+
+        [Tooltip("How much the sprite grows for a moment when hit. Big enemies use less, or the punch looks like a jump.")]
+        [SerializeField] private float hitPunchScale = 1.25f;
+
+        [Tooltip("Multiplier on knockback received. 1 = full; the boss uses a small value so hits barely move it.")]
+        [SerializeField] private float knockbackTaken = 1f;
 
         private readonly Health health = new Health(1f);
 
@@ -51,6 +56,8 @@ namespace ScrapSwarm.Gameplay
 
         protected EnemyContext Context => context;
         protected Vector2 TargetPosition => context.Target.position;
+        protected float CurrentHp => health.Current;
+        protected float MaxHp => health.Max;
 
         protected virtual void Awake()
         {
@@ -164,21 +171,36 @@ namespace ScrapSwarm.Gameplay
                 return;
             }
 
-            knockbackVelocity += knockback;
+            knockbackVelocity += knockback * knockbackTaken;
 
             // A quick scale punch reads as a hit. The white flash shader comes with the polish pass (M6).
             hitPunchTimer = HitPunchDuration;
-            visual.localScale = visualBaseScale * HitPunchScale;
+            visual.localScale = visualBaseScale * hitPunchScale;
 
             if (health.TakeDamage(amount))
             {
                 Die();
             }
+            else
+            {
+                OnDamaged();
+            }
+        }
+
+        /// <summary>Called after a hit that didn't kill. The boss uses it for its health bar and phases.</summary>
+        protected virtual void OnDamaged()
+        {
+        }
+
+        /// <summary>Called once on death, before the enemy goes back to its pool.</summary>
+        protected virtual void OnDied()
+        {
         }
 
         private void Die()
         {
             GameEvents.RaiseEnemyKilled(data, body.position);
+            OnDied();
             data = null; // stops behaviour until the next Spawn
             pool.Release(this); // deactivating also unregisters it (OnDisable)
         }
@@ -186,17 +208,19 @@ namespace ScrapSwarm.Gameplay
 
     /// <summary>
     /// What every enemy needs from the scene, handed over at spawn instead of being looked up:
-    /// who to chase, and the shared pool for enemy bullets.
+    /// who to chase, the shared pool for enemy bullets, and the spawner (the boss summons drones through it).
     /// </summary>
     public sealed class EnemyContext
     {
         public Transform Target { get; }
         public PrefabPool<EnemyBullet> Bullets { get; }
+        public EnemySpawner Spawner { get; }
 
-        public EnemyContext(Transform target, PrefabPool<EnemyBullet> bullets)
+        public EnemyContext(Transform target, PrefabPool<EnemyBullet> bullets, EnemySpawner spawner)
         {
             Target = target;
             Bullets = bullets;
+            Spawner = spawner;
         }
     }
 }

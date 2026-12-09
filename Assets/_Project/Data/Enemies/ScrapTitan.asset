@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4f7a7336f4151d4a8c816cdecbfdae2, type: 3}
+  m_Name: ScrapTitan
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.EnemyData
+  id: scrap_titan
+  displayName: Scrap Titan
+  prefab: {fileID: 2884130121475068068, guid: d0630d9dda9d091489f770ec0f12a360, type: 3}
+  maxHp: 2500
+  moveSpeed: 1.2
+  contactDamage: 25
+  drop: 2
+  rareDrop: 2
+  rareDropChance: 0

@@ -44,6 +44,23 @@ namespace ScrapSwarm.Core
         /// <summary>Whole seconds since the run started. Raised once per second, so the timer text isn't rebuilt every frame.</summary>
         public static event Action<int> OnRunTimerTick;
 
+        /// <summary>The boss arrives in this many seconds: show the warning.</summary>
+        public static event Action<float> OnBossIncoming;
+
+        /// <summary>The boss is in the arena: show its health bar.</summary>
+        public static event Action<EnemyData> OnBossSpawned;
+
+        /// <summary>(current, max) boss hit points.</summary>
+        public static event Action<float, float> OnBossHealthChanged;
+
+        /// <summary>The boss's new phase, counted from 1 for display.</summary>
+        public static event Action<int> OnBossPhaseChanged;
+
+        public static event Action OnBossDefeated;
+
+        /// <summary>The run is over (victory or game over). M5 saves stats from it; M7 logs it.</summary>
+        public static event Action<RunSummary> OnRunEnded;
+
         public static void RaisePlayerHealthChanged(float current, float max) => OnPlayerHealthChanged?.Invoke(current, max);
         public static void RaisePlayerDamaged(float amount) => OnPlayerDamaged?.Invoke(amount);
         public static void RaisePlayerDied() => OnPlayerDied?.Invoke();
@@ -55,6 +72,12 @@ namespace ScrapSwarm.Core
         public static void RaiseOverheated() => OnOverheated?.Invoke();
         public static void RaiseVented(float heat) => OnVented?.Invoke(heat);
         public static void RaiseRunTimerTick(int seconds) => OnRunTimerTick?.Invoke(seconds);
+        public static void RaiseBossIncoming(float seconds) => OnBossIncoming?.Invoke(seconds);
+        public static void RaiseBossSpawned(EnemyData boss) => OnBossSpawned?.Invoke(boss);
+        public static void RaiseBossHealthChanged(float current, float max) => OnBossHealthChanged?.Invoke(current, max);
+        public static void RaiseBossPhaseChanged(int phase) => OnBossPhaseChanged?.Invoke(phase);
+        public static void RaiseBossDefeated() => OnBossDefeated?.Invoke();
+        public static void RaiseRunEnded(RunSummary summary) => OnRunEnded?.Invoke(summary);
 
         // Static fields survive between Play sessions when domain reload is turned off (Enter Play Mode Options).
         // Clearing them at startup stops a listener from the last session being called.
@@ -72,6 +95,12 @@ namespace ScrapSwarm.Core
             OnOverheated = null;
             OnVented = null;
             OnRunTimerTick = null;
+            OnBossIncoming = null;
+            OnBossSpawned = null;
+            OnBossHealthChanged = null;
+            OnBossPhaseChanged = null;
+            OnBossDefeated = null;
+            OnRunEnded = null;
         }
     }
 }

@@ -8,7 +8,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M1 Player, Blaster, Drones | Done (committed) |
 | M2 Scrap, XP, level-up cards | Done (committed) |
 | M3 Heat/Vent, Dasher, Gunner, waves | Done (committed) |
-| M4 Boss, victory and defeat | Not started |
+| M4 Boss, victory and defeat | Done (committed) |
+| M5 Save, coins, shop, settings | Not started |
 
 ---
 
@@ -229,7 +230,67 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 - Fixed during M3: the first Setup 5 run left Player.prefab without `PlayerHeat`. `PlayerLoadout` requires `PlayerHeat`, so `LoadPrefabContents` adds one in memory ("Creating missing PlayerHeat component…"), and the setup's "already there?" check then skipped the save. The step now keys on the VentRing child. `PlayerHeat` logs a clear error if its ring is ever missing.
 - No screen shake or hit-stop on vent yet; those come in the M6 polish pass. The ring and knockback carry the feedback for now.
 - Dashers can overshoot the arena edge mid-dash; they walk back in.
-- The boss at 5:00 is M4. Until then, spawning holds at the curve's last value (6/s).
+- Fixed in M4: regular spawning now stops when the boss warning starts at 4:57.
 
 ### Next: M4
 Scrap Titan boss (3 attacks, phases at 66 % and 33 %), the warning 3 s before it arrives and its HP bar, and the `GameStateMachine` with Victory and Defeat flows. This replaces `RestartOnPlayerDeath` and the pausing in `RunProgression`.
+
+
+## M4: Scrap Titan, game states, Victory and Defeat
+
+### What was built
+- **`GameStateMachine`** (`Core/`, plain C#, tested): one current `IGameState`; every change runs the old state's `Exit` and then the new state's `Enter`. Changing to the current state does nothing, and changing state from inside `Enter`/`Exit` throws (states move on from `Tick`).
+- **`GameFlow`** (`Core/GameFlow.cs`, in the Game scene) owns the machine and the eight states in `Core/GameStates.cs`:
+  - Countdown (3-2-1 frozen, then "GO!") → Playing ⇄ Paused (Escape, gamepad Start or the top-right button)
+  - Playing → LevelUp → Playing. Playing polls `RunProgression.HasPendingLevelUp`; LevelUp pauses and calls `BeginChoosing`, which calls back when the cards are picked. `RunProgression` no longer touches `Time.timeScale`.
+  - Playing → BossIntro at 4:57: waves stop, `OnBossIncoming` shows the warning, and at 5:00 the boss spawns and play returns to Playing.
+  - Playing/BossIntro → Dead (1.5 s beat) → GameOver; boss killed → Victory (1.2 s slow motion, then freeze).
+  - The states are the only code that sets `Time.timeScale` during a run.
+- **Scrap Titan** (`TitanBoss : Enemy`):
+  - Enters fast from above the screen, then chases slowly and attacks in a **fixed rotation** per phase:
+    - **Radial burst:** 0.5 s orange wind-up, then rings of pooled enemy bullets. Every other ring is offset by half a gap.
+    - **Summon:** cyan wind-up, then 8 drones in a ring around it.
+    - **Charge:** 0.9 s red flash and a wide lane showing the path, then a 10 u/s charge that stops at the arena wall, then a 0.8 s recovery.
+  - Phases, via `BossPhaseTracker` (plain C#, tested), at 66 % and 33 % HP:
+
+    | Phase | Attack gap | Bullets per ring | Rings | Rotation |
+    |---|---|---|---|---|
+    | 1 | 2.6 s | 14 | 1 | burst, charge |
+    | 2 | 2.2 s | 18 | 2 | burst, summon, charge |
+    | 3 | 1.6 s | 22 | 3 | burst, charge, summon, charge |
+
+    Move speed also rises to 1.15× in phase 2 and 1.3× in phase 3.
+  - The hull tint reddens each phase, and the next attack comes quickly after a phase change.
+  - `Enemy` gained `OnDamaged`/`OnDied` hooks, `knockbackTaken` (the Titan takes 5 %) and `hitPunchScale`. `EnemyContext` now carries the spawner, for summons.
+- **Waves:** `WaveProfile` has `boss`, `bossTime` (300) and `bossWarningTime` (3). `WaveDirector` gained `StopWaves`, `SpawnBoss` (just above the view) and `JumpTo` (skips past bursts).
+- **Events:** `OnBossIncoming`, `OnBossSpawned`, `OnBossHealthChanged`, `OnBossPhaseChanged`, `OnBossDefeated`, `OnRunEnded(RunSummary)`.
+- **UI:**
+  - HUD: boss bar under the timer (name, phase, ticks at 66/33 %) and the pulsing "TITAN APPROACHING" banner. No bundled font has ⚠, so the sign is a yellow UI diamond with "!".
+  - `FlowScreens.prefab`: countdown, pause button and panel (Resume, Quit to menu), and the end panel (VICTORY/DEFEAT, time, level, kills, coins earned, Retry, Menu).
+  - Minimal main menu (Play, Quit; Quit hidden on Web) so "Menu" leads somewhere. M5 adds Shop, Settings and Stats.
+- **Coins:** `RunRewards.CoinsEarned` (plain C#, tested) = scrap / 2 + 100 on a win + "+25 coins" cards. They're shown on the end screen; M5 saves them.
+- **Editor-only debug keys** (inside `#if UNITY_EDITOR`, so not in builds): **F1** jumps the clock to 4:50 (10 s before the boss); **F2** takes 10 % off the boss's HP.
+- **Removed:** `RestartOnPlayerDeath` (and M1Setup's "Run Flow"). The shared button builder moved from M2Setup to `SetupUtils.CreateButton`.
+- **Setup:** `Editor/M4Setup.cs`, menu **Scrap Swarm → Setup → 6. Build M4**: Titan prefab and data, boss on MainRun.asset, HUD boss bar and warning, FlowScreens prefab, the main menu in MainMenu.unity (with an EventSystem), and in Game.unity it removes "Run Flow", adds FlowScreens and a wired "Game Flow".
+- **Tests:** `GameStateMachineTests` (9), `BossPhaseTrackerTests` (13 cases), `RunRewardsTests` (8 cases). 91 EditMode cases in total.
+
+### Manual Editor steps (M4)
+1. Let scripts compile, with no Console errors. A missing-script warning on "Run Flow" is expected until step 2 removes it.
+2. **Scrap Swarm → Setup → 6. Build M4 (boss, game states, end screens, main menu).**
+3. Test Runner → EditMode → Run All.
+4. Play the Game scene: countdown, then F1 to jump to 4:50, the warning at 4:57, the boss at 5:00. Use F2 to step through the phases to Victory. Let enemies kill you for the Defeat path. Check Escape pauses and both end-screen buttons work.
+
+### Decisions
+- **Pause only from Playing.** The countdown, level-up and end screens are already frozen, and BossIntro is 3 s long.
+- **Regular waves stop for the boss fight;** the Titan's summons supply the adds. Kept spawning at 6/s plus bullet rings would be unreadable.
+- **The Dead state is a 1.5 s beat for now.** M7 puts the revive offer there; M6 adds the slow-motion death beat.
+- **Fixed attack rotation, not random,** so the fight can be learned. Phase 1 has no summon, so each phase adds something.
+- **The boss uses the normal enemy pool and registry,** so weapons, vent and Arc Mine hit it with no special cases.
+
+### Known issues
+- No screen shake, hit-stop or boss explosion yet (M6).
+- Coins aren't saved yet (M5).
+- The pause panel has no Settings button yet (M5).
+
+### Next: M5
+Save system (with tests), coins, `ShopModel` (with tests), the Shop, Settings and Stats screens, and the main menu flow.

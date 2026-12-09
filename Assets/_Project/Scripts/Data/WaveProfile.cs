@@ -22,6 +22,19 @@ namespace ScrapSwarm.Data
         [Tooltip("One-off events: a ring of enemies around the player at a set time.")]
         public SwarmBurst[] bursts;
 
+        [Header("Boss")]
+        [Tooltip("Spawns at bossTime and ends the regular waves. Killing it wins the run.")]
+        public EnemyData boss;
+
+        [Tooltip("Run time in seconds when the boss arrives (spec: 5:00).")]
+        public float bossTime = 300f;
+
+        [Tooltip("Seconds of warning before the boss arrives. Regular spawning stops when the warning starts.")]
+        public float bossWarningTime = 3f;
+
+        /// <summary>Run time when the warning starts.</summary>
+        public float BossWarningStart => bossTime - bossWarningTime;
+
         /// <summary>
         /// Picks an enemy from the entries unlocked at this time, by weight. <paramref name="roll"/> is in [0, 1).
         /// The roll is a parameter (not Random inside) so the pick is testable. Returns null if nothing is unlocked.

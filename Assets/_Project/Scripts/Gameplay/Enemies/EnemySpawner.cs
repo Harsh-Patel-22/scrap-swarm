@@ -30,7 +30,7 @@ namespace ScrapSwarm.Gameplay
         private void Awake()
         {
             var bullets = new PrefabPool<EnemyBullet>(bulletPrefab, bulletPrewarm, maxPooledBullets);
-            context = new EnemyContext(player, bullets);
+            context = new EnemyContext(player, bullets, this);
         }
 
         /// <summary>
@@ -57,6 +57,13 @@ namespace ScrapSwarm.Gameplay
             Enemy spawned = pool.Get();
             spawned.Spawn(enemyData, position, pool, context);
             return spawned;
+        }
+
+        /// <summary>Just beyond the top edge of the view, above the player, clamped to the arena.</summary>
+        public Vector2 AboveView(float margin)
+        {
+            Vector2 offset = Vector2.up * (viewCamera.orthographicSize + margin);
+            return Arena.Clamp((Vector2)player.position + offset, margin);
         }
 
         public Vector2 RandomSpawnPosition() => RingPosition(Random.value * Mathf.PI * 2f);
