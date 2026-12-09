@@ -32,12 +32,8 @@ namespace ScrapSwarm.Gameplay
         private ShipControls controls;
         private Vector2 moveInput;
 
-        /// <summary>Current top speed. Upgrades change it from M2.</summary>
-        public float MoveSpeed
-        {
-            get => moveSpeed;
-            set => moveSpeed = value;
-        }
+        /// <summary>Set by PlayerLoadout from the Thrusters upgrade; multiplies the base move speed.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
 
         private void Awake()
         {
@@ -60,7 +56,7 @@ namespace ScrapSwarm.Gameplay
 
         private void FixedUpdate()
         {
-            Vector2 targetVelocity = moveInput * moveSpeed;
+            Vector2 targetVelocity = moveInput * (moveSpeed * SpeedMultiplier);
             float rate = moveInput.sqrMagnitude > 0.001f ? acceleration : deceleration;
             body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, targetVelocity, rate * Time.fixedDeltaTime);
 

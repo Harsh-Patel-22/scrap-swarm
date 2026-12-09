@@ -11,10 +11,16 @@ namespace ScrapSwarm.Data
     [CreateAssetMenu(menuName = "Scrap Swarm/Weapon", fileName = "NewWeapon")]
     public class WeaponData : ScriptableObject
     {
+        [Tooltip("Unique across all upgrades and weapons; used to match level-up cards to data.")]
         public string id;
+
         public string displayName;
         [TextArea] public string description;
         public Sprite icon;
+        public Rarity rarity = Rarity.Common;
+
+        [Tooltip("The weapon object added to the player when this weapon is picked as a New weapon card.")]
+        public Weapon weaponPrefab;
 
         public Projectile projectilePrefab;
 
@@ -43,5 +49,11 @@ namespace ScrapSwarm.Data
 
         [Tooltip("Speed added to the enemy hit, in units/s.")]
         public float knockback;
+
+        [Tooltip("Projectiles per shot (Scatter pellets). 0 or 1 means a single projectile.")]
+        public int projectileCount;
+
+        [Tooltip("Total cone width in degrees that multiple projectiles spread across.")]
+        public float spreadAngle;
     }
 }

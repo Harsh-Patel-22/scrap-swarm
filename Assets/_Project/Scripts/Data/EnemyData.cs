@@ -18,5 +18,16 @@ namespace ScrapSwarm.Data
 
         [Tooltip("Damage dealt to the player on touch.")]
         public float contactDamage = 10f;
+
+        [Header("Scrap drop")]
+        public ScrapSize drop = ScrapSize.Small;
+
+        [Tooltip("A bigger drop that sometimes replaces the normal one.")]
+        public ScrapSize rareDrop = ScrapSize.Medium;
+
+        [Range(0f, 1f)] public float rareDropChance = 0.05f;
+
+        /// <summary>Rolls this enemy's drop. Uses UnityEngine.Random (gameplay randomness doesn't need a seed).</summary>
+        public ScrapSize RollDrop() => Random.value < rareDropChance ? rareDrop : drop;
     }
 }

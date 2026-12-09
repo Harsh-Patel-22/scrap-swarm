@@ -1,4 +1,3 @@
-using System;
 using ScrapSwarm.Core;
 using ScrapSwarm.Data;
 using ScrapSwarm.Gameplay;
@@ -12,7 +11,7 @@ using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
+using static ScrapSwarm.Editor.SetupUtils;
 
 namespace ScrapSwarm.Editor
 {
@@ -406,119 +405,6 @@ namespace ScrapSwarm.Editor
             composition.DeadZone.Enabled = true;
             composition.DeadZone.Size = new Vector2(0.1f, 0.1f);
             composer.Composition = composition;
-        }
-
-        // ---------- Helpers ----------
-
-        private static T GetOrCreatePrefab<T>(string path, Func<GameObject> build) where T : Component
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if (existing != null)
-            {
-                Debug.Log("[Setup] Kept existing " + path);
-                return existing.GetComponent<T>();
-            }
-
-            GameObject temp = build();
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(temp, path);
-            Object.DestroyImmediate(temp);
-            Debug.Log("[Setup] Created " + path);
-            return prefab.GetComponent<T>();
-        }
-
-        private static T GetOrCreateAsset<T>(string path, Action<T> fill) where T : ScriptableObject
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (existing != null)
-            {
-                Debug.Log("[Setup] Kept existing " + path);
-                return existing;
-            }
-
-            var asset = ScriptableObject.CreateInstance<T>();
-            fill(asset);
-            AssetDatabase.CreateAsset(asset, path);
-            Debug.Log("[Setup] Created " + path);
-            return asset;
-        }
-
-        private static SpriteRenderer CreateSpriteChild(Transform parent, string name, string spritePath, int sortingOrder, int layer)
-        {
-            var go = new GameObject(name) { layer = layer };
-            go.transform.SetParent(parent, false);
-            var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = LoadSprite(spritePath);
-            renderer.sortingOrder = sortingOrder;
-            return renderer;
-        }
-
-        private static RectTransform CreateRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform)) { layer = LayerMask.NameToLayer("UI") };
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            return rect;
-        }
-
-        private static Image CreateImage(string name, Transform parent, Color color, Sprite sprite = null)
-        {
-            var image = CreateRect(name, parent).gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.color = color;
-            return image;
-        }
-
-        private static Sprite LoadSprite(string path)
-        {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (sprite == null)
-            {
-                Debug.LogError("[Setup] Sprite not found (is it imported as a Sprite?): " + path);
-            }
-
-            return sprite;
-        }
-
-        private static GameObject FindRoot(Scene scene, string name)
-        {
-            foreach (GameObject root in scene.GetRootGameObjects())
-            {
-                if (root.name == name)
-                {
-                    return root;
-                }
-            }
-
-            return null;
-        }
-
-        // [SerializeField] private fields can only be set from outside through SerializedObject.
-        private static void SetField(Object target, string fieldName, Object value)
-        {
-            var serialized = new SerializedObject(target);
-            SerializedProperty property = serialized.FindProperty(fieldName);
-            if (property == null)
-            {
-                Debug.LogError("[Setup] No field '" + fieldName + "' on " + target.GetType().Name);
-                return;
-            }
-
-            property.objectReferenceValue = value;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetString(Object target, string fieldName, string value)
-        {
-            var serialized = new SerializedObject(target);
-            SerializedProperty property = serialized.FindProperty(fieldName);
-            if (property == null)
-            {
-                Debug.LogError("[Setup] No field '" + fieldName + "' on " + target.GetType().Name);
-                return;
-            }
-
-            property.stringValue = value;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

@@ -16,6 +16,8 @@ MonoBehaviour:
   displayName: Blaster
   description: Fires a bolt at the nearest enemy.
   icon: {fileID: -4854367162513635942, guid: ba05aacd92b506b46bee0990ac56ba0f, type: 3}
+  rarity: 0
+  weaponPrefab: {fileID: 9109518750124736643, guid: 4ee04f14873c7894b97c093df136abd0, type: 3}
   projectilePrefab: {fileID: 7355893598614610035, guid: eeb6fdf5b0739014faa60d9b743616d3, type: 3}
   levels:
   - damage: 10
@@ -24,27 +26,37 @@ MonoBehaviour:
     projectileSpeed: 14
     heatPerShot: 4
     knockback: 3
+    projectileCount: 0
+    spreadAngle: 0
   - damage: 13
     shotsPerSecond: 2.2
     range: 8.5
     projectileSpeed: 14
     heatPerShot: 4
     knockback: 3
+    projectileCount: 0
+    spreadAngle: 0
   - damage: 16
     shotsPerSecond: 2.4
     range: 9
     projectileSpeed: 14
     heatPerShot: 4
     knockback: 3
+    projectileCount: 0
+    spreadAngle: 0
   - damage: 20
     shotsPerSecond: 2.7
     range: 9.5
     projectileSpeed: 14
     heatPerShot: 4
     knockback: 3
+    projectileCount: 0
+    spreadAngle: 0
   - damage: 25
     shotsPerSecond: 3
     range: 10
     projectileSpeed: 14
     heatPerShot: 4
     knockback: 3
+    projectileCount: 0
+    spreadAngle: 0

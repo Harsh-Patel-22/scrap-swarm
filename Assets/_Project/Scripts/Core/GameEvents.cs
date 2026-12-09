@@ -22,10 +22,22 @@ namespace ScrapSwarm.Core
         /// <summary>Which enemy died and where (scrap drops in M2 use the position).</summary>
         public static event Action<EnemyData, Vector2> OnEnemyKilled;
 
+        /// <summary>XP value of a scrap pickup the player just collected.</summary>
+        public static event Action<int> OnScrapCollected;
+
+        /// <summary>(xp into level, xp needed for next level, level). Raised on every change, for the HUD.</summary>
+        public static event Action<int, int, int> OnXpChanged;
+
+        /// <summary>The new level. Raised once per level gained, before the level-up cards open.</summary>
+        public static event Action<int> OnLevelUp;
+
         public static void RaisePlayerHealthChanged(float current, float max) => OnPlayerHealthChanged?.Invoke(current, max);
         public static void RaisePlayerDamaged(float amount) => OnPlayerDamaged?.Invoke(amount);
         public static void RaisePlayerDied() => OnPlayerDied?.Invoke();
         public static void RaiseEnemyKilled(EnemyData enemy, Vector2 position) => OnEnemyKilled?.Invoke(enemy, position);
+        public static void RaiseScrapCollected(int value) => OnScrapCollected?.Invoke(value);
+        public static void RaiseXpChanged(int xp, int xpToNext, int level) => OnXpChanged?.Invoke(xp, xpToNext, level);
+        public static void RaiseLevelUp(int level) => OnLevelUp?.Invoke(level);
 
         // Static fields survive between Play sessions when domain reload is turned off (Enter Play Mode Options).
         // Clearing them at startup stops a listener from the last session being called.
@@ -36,6 +48,9 @@ namespace ScrapSwarm.Core
             OnPlayerDamaged = null;
             OnPlayerDied = null;
             OnEnemyKilled = null;
+            OnScrapCollected = null;
+            OnXpChanged = null;
+            OnLevelUp = null;
         }
     }
 }

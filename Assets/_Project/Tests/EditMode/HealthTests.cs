@@ -62,6 +62,18 @@ namespace ScrapSwarm.Tests
         }
 
         [Test]
+        public void IncreaseMax_RaisesMaxAndHealsTheSameAmount()
+        {
+            var health = new Health(100f);
+            health.TakeDamage(40f);
+
+            health.IncreaseMax(15f);
+
+            Assert.That(health.Max, Is.EqualTo(115f));
+            Assert.That(health.Current, Is.EqualTo(75f));
+        }
+
+        [Test]
         public void Reset_RestoresFullHealthWithNewMax()
         {
             var health = new Health(20f);

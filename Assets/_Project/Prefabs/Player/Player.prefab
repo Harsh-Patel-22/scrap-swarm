@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8186779743204098186}
   - component: {fileID: 3136583684488380346}
   - component: {fileID: 4140989565717629093}
+  - component: {fileID: 7214541394143665337}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -134,6 +135,19 @@ MonoBehaviour:
   maxHp: 100
   invulnerabilityTime: 0.5
   blinkInterval: 0.08
+--- !u!114 &7214541394143665337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5415416152683111602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7ae4c3ccc78a6e4f8e68f7b4905e0d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Gameplay.PlayerLoadout
+  baseMagnetRadius: 2
 --- !u!1 &6453989820202688436
 GameObject:
   m_ObjectHideFlags: 0

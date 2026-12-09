@@ -23,6 +23,7 @@ namespace ScrapSwarm.Gameplay
         private float invulnerableTimer;
 
         public bool IsDead => health.IsDead;
+        public float Max => health.Max;
 
         private void Awake()
         {
@@ -84,6 +85,19 @@ namespace ScrapSwarm.Gameplay
             {
                 Die();
             }
+        }
+
+        /// <summary>Reinforced Hull: more max HP, healing the same amount.</summary>
+        public void IncreaseMax(float amount)
+        {
+            health.IncreaseMax(amount);
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
+        }
+
+        public void Heal(float amount)
+        {
+            health.Heal(amount);
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
         }
 
         private void Die()

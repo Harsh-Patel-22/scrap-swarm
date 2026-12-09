@@ -6,7 +6,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 |---|---|
 | M0 Project setup | Done (committed) |
 | M1 Player, Blaster, Drones | Done (committed) |
-| M2 Scrap, XP, level-up cards | Not started |
+| M2 Scrap, XP, level-up cards | Done (committed) |
+| M3 Heat/Vent, Dasher, Gunner, waves | Not started |
 
 ---
 
@@ -110,5 +111,66 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 - Blaster heat per shot is in the data but unused until M3.
 - Near an arena edge, a spawn can be clamped on-screen.
 
-### Next: M2
-Scrap drops and magnet, `XpModel`, level-up pause screen, `UpgradeRoller`, 4 passives and the Scatter weapon, plus tests for `XpModel` and `UpgradeRoller`.
+---
+
+## M2: Scrap, XP, level-up cards
+
+### What was built
+- **Pure logic, tested** (`Progression/`):
+  - `XpModel`: needs `5 + 3 × level` XP per level; one pickup can give several levels.
+  - `UpgradeRoller` (seeded `System.Random`): picks 3 distinct cards, skips maxed options, weights by rarity (60/30/10), offers new weapons only below 4 owned, and fills empty slots with Coins then Heal.
+  - `PlayerStats`: final = (base + flat) × (1 + sum of percents).
+  - `Health.IncreaseMax`.
+- **Scrap** (`Gameplay/Pickups/`):
+  - `ScrapSystem` drops scrap from `EnemyData.RollDrop()` (Drone: small, with a 5 % chance of medium). Pickups pop out, get pulled in once inside the magnet radius, and are collected.
+  - It moves every pickup in one loop, with no colliders and no per-pickup Update.
+  - `ScrapPickup` is a pooled data holder.
+- **Loadout:** `PlayerLoadout` (on the Player) holds passive levels and weapons, and applies picks:
+  - Max HP goes to `PlayerHealth.IncreaseMax`.
+  - Move speed goes to `PlayerController.SpeedMultiplier`.
+  - Damage and fire-rate bonuses are read by `Weapon`.
+  - Magnet radius is read by `ScrapSystem`.
+- **Weapons:**
+  - `Weapon` now binds to `PlayerStats`, can level up, and doesn't fire while paused.
+  - `ScatterWeapon` fires an even cone of pellets.
+  - `WeaponData` gained `rarity`, `weaponPrefab`, `projectileCount` and `spreadAngle`.
+- **Run flow:** `RunProgression` turns scrap into XP, raises `OnXpChanged` and `OnLevelUp`, sets `timeScale` to 0, rolls cards, applies the pick, and opens one screen per level gained. It has a reroll count (0 until M5) and an optional fixed seed for testing.
+- **UI:**
+  - `LevelUpScreen` shows 3 cards and a Reroll button (hidden at 0). It uses unscaled time, has a 0.35 s input delay, and selects the first card for gamepad and keyboard.
+  - `LevelUpCardView` / `CardContent` show the icon, name, "Lv 2 → 3" or "New", the description and the rarity colour.
+  - `XpBarView` shows the XP bar and "Lv N".
+- **Data** (made by the setup script):
+  - `Data/Weapons/Scatter.asset` (Rare): 3→7 pellets, 6 damage, 1 shot/s, heat 8, range 6, 40° cone.
+  - `Data/Upgrades/`: Reinforced Hull (+15 max HP, flat, Common), Thrusters (+8 % speed, Common), Magnet Coil (+0.6 radius, flat, Common) and Overcharge (+10 % damage, Rare).
+  - `Data/UpgradeCatalog.asset` lists the 4 passives, Blaster and Scatter, plus the fallback card icons.
+  - TMP font assets `Kenney Future SDF` and `Kenney Future Narrow SDF` in `Art/Kenney/Fonts/`.
+- **Setup:** `Editor/M2Setup.cs`, menu **Scrap Swarm → Setup → 4. Build M2**:
+  - creates the data above, the pellet, weapon and scrap prefabs, and `Prefabs/UI/LevelUpScreen`
+  - adds `PlayerLoadout` to Player.prefab and the XP bar and level text to HUD.prefab
+  - adds Scrap System, LevelUpScreen and Run Progression to the Game scene
+  - Shared helpers moved to `Editor/SetupUtils.cs`.
+- **Tests:** `XpModelTests` (12), `UpgradeRollerTests` (10), `PlayerStatsTests` (4) and one new Health test. 38 EditMode tests in total.
+
+### Manual Editor steps (M2)
+1. **Window → TextMeshPro → Import TMP Essential Resources**, then click Import. This adds `Assets/TextMesh Pro/`.
+2. Let scripts compile, with no Console errors.
+3. **Scrap Swarm → Setup → 4. Build M2 (upgrades, scrap, level-up screen).**
+4. Test Runner → EditMode → Run All: 38 tests pass.
+5. Play the Game scene.
+
+### Decisions
+- **The 4 M2 passives** are the ones that work without heat: Hull, Thrusters, Magnet Coil and Overcharge. Heat Sink, Coolant Pump, Rapid Cycler and Nano Repair come in M3.
+- **Rarities aren't in the spec**, so I chose them: Overcharge and Scatter are Rare, the rest Common.
+- **Fallback fill** alternates Coins and Heal, so 0 valid options gives Coins, Heal, Coins.
+- **"+25 coins" cards** add to `RunProgression.BonusCoins`. They're paid out at run end in M5.
+- **Scrap uses squared-distance checks in one loop,** not physics triggers, so hundreds of pickups cost almost nothing.
+- **Upgrade cards are matched to data by `id`,** which keeps `UpgradeRoller` free of Unity types.
+
+### Known issues
+- TMP Essentials ship `LiberationSans.ttf.meta` in an old importer format. It was upgraded once by changing Font Size to 17 and clicking Apply in its Inspector (that setting only affects legacy Text).
+- Scrap pops straight out; the arc and sparkle come in the M6 polish pass.
+- If the Kenney font lacks "→", TMP draws it with its default fallback font.
+- Uncollected scrap never despawns. Fine at this scale; revisit if the pools grow too large.
+
+### Next: M3
+`HeatModel` (with tests), heat bar, overheat lockout, Vent button and shockwave; Dasher and Gunner; `WaveDirector` with `WaveProfile`; Orbit Drones and Arc Mine; the other 4 passives.

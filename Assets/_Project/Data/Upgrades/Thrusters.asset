@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 002a5c1107bc0f6429f2e1ece3f18d97, type: 3}
+  m_Name: Thrusters
+  m_EditorClassIdentifier: ScrapSwarm.Runtime::ScrapSwarm.Data.UpgradeData
+  id: thrusters
+  displayName: Thrusters
+  description: +8% move speed.
+  icon: {fileID: 2727193576502022816, guid: a38a899e30aa71b489164cc315e55c8d, type: 3}
+  rarity: 0
+  maxLevel: 5
+  stat: 1
+  amountPerLevel: 0.08
+  isPercent: 1

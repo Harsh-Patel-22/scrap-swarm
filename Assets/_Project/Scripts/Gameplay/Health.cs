@@ -36,6 +36,18 @@ namespace ScrapSwarm.Gameplay
             return IsDead;
         }
 
+        /// <summary>Raises the maximum and heals by the same amount, so the bar's missing part stays the same size.</summary>
+        public void IncreaseMax(float amount)
+        {
+            if (IsDead || amount <= 0f)
+            {
+                return;
+            }
+
+            Max += amount;
+            Current += amount;
+        }
+
         public void Heal(float amount)
         {
             if (IsDead || amount <= 0f)
