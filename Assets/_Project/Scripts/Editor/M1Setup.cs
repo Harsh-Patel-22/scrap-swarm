@@ -68,12 +68,12 @@ namespace ScrapSwarm.Editor
             Projectile boltPrefab = GetOrCreatePrefab<Projectile>(BoltPrefabPath, BuildBolt);
             WeaponData blaster = GetOrCreateAsset<WeaponData>(BlasterDataPath, data => FillBlaster(data, boltPrefab));
             Enemy dronePrefab = GetOrCreatePrefab<Enemy>(DronePrefabPath, BuildDrone);
-            EnemyData drone = GetOrCreateAsset<EnemyData>(DroneDataPath, data => FillDrone(data, dronePrefab));
+            GetOrCreateAsset<EnemyData>(DroneDataPath, data => FillDrone(data, dronePrefab));
             PlayerController playerPrefab = GetOrCreatePrefab<PlayerController>(PlayerPrefabPath, () => BuildPlayer(blaster));
             // Keyed on the root Canvas: the HealthBarView sits on a child.
             Canvas hudPrefab = GetOrCreatePrefab<Canvas>(HudPrefabPath, BuildHud);
 
-            WireGameScene(gameScene, playerPrefab, drone, hudPrefab);
+            WireGameScene(gameScene, playerPrefab, hudPrefab);
 
             EditorSceneManager.SaveScene(gameScene);
             AssetDatabase.SaveAssets();
@@ -251,7 +251,8 @@ namespace ScrapSwarm.Editor
             data.icon = LoadSprite(BoltSprite);
             data.projectilePrefab = bolt;
 
-            // Level 1 matches the spec (10 dmg, 2 shots/s, range 8, heat 4). Later levels are a first balancing pass.
+            // Level 1 matches the spec (10 dmg, 2 shots/s, range 8) except heat: 12, not 4, after play-testing (4 never built up).
+            // Later levels are a first balancing pass.
             data.levels = new[]
             {
                 BlasterLevel(10f, 2.0f, 8.0f),
@@ -270,7 +271,7 @@ namespace ScrapSwarm.Editor
                 shotsPerSecond = shotsPerSecond,
                 range = range,
                 projectileSpeed = 14f,
-                heatPerShot = 4f,
+                heatPerShot = 12f, // 24 heat/s at level 1 beats the 20/s cooling, so sustained fire builds heat
                 knockback = 3f,
             };
         }
@@ -287,7 +288,7 @@ namespace ScrapSwarm.Editor
 
         // ---------- Game scene ----------
 
-        private static void WireGameScene(Scene scene, PlayerController playerPrefab, EnemyData drone, Canvas hudPrefab)
+        private static void WireGameScene(Scene scene, PlayerController playerPrefab, Canvas hudPrefab)
         {
             if (FindRoot(scene, "Arena") == null)
             {
@@ -321,8 +322,7 @@ namespace ScrapSwarm.Editor
             {
                 var spawner = new GameObject("Enemy Spawner").AddComponent<EnemySpawner>();
                 SetField(spawner, "player", player.transform);
-                SetField(spawner, "viewCamera", mainCamera);
-                SetField(spawner, "enemy", drone);
+                SetField(spawner, "viewCamera", mainCamera); // the enemy mix comes from the Wave Director (M3)
             }
 
             if (FindRoot(scene, "HUD") == null)

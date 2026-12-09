@@ -5,8 +5,9 @@ using UnityEngine;
 namespace ScrapSwarm.Gameplay
 {
     /// <summary>
-    /// A pooled enemy that chases a target. Its stats come from an EnemyData asset given in Spawn,
-    /// so one prefab layout can serve several enemy types.
+    /// A pooled enemy. The base class is the Drone: it chases the player. Dasher and Gunner override the
+    /// hooks below (OnSpawned, GetMoveVelocity, Tick, FacingDirection) and keep the shared parts here:
+    /// health, knockback, hit feedback, pooling and registry membership.
     /// Physics: a Dynamic Rigidbody2D with gravity off. Its velocity is set every physics step, but being
     /// Dynamic it still collides with (and pushes against) the player. Enemy–enemy collisions are turned
     /// off in the Layer Collision Matrix, so a crowd costs no contact solving.
@@ -20,7 +21,7 @@ namespace ScrapSwarm.Gameplay
         // Beyond this distance each enemy aims at its own point near the target; closer in it aims straight at it.
         private const float DirectChaseDistance = 2f;
 
-        [SerializeField] private SpriteRenderer spriteRenderer;
+        [SerializeField] protected SpriteRenderer spriteRenderer;
 
         [Tooltip("How fast knockback wears off, in units/s².")]
         [SerializeField] private float knockbackRecovery = 20f;
@@ -35,7 +36,7 @@ namespace ScrapSwarm.Gameplay
         private Vector3 visualBaseScale;
 
         private EnemyData data;
-        private Transform target;
+        private EnemyContext context;
         private PrefabPool<Enemy> pool;
 
         private Vector2 targetOffset;
@@ -48,7 +49,10 @@ namespace ScrapSwarm.Gameplay
         /// <summary>Slot in EnemyRegistry, or -1 when not registered. Lets the registry remove this enemy in O(1).</summary>
         public int RegistryIndex { get; set; } = -1;
 
-        private void Awake()
+        protected EnemyContext Context => context;
+        protected Vector2 TargetPosition => context.Target.position;
+
+        protected virtual void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             visual = spriteRenderer.transform;
@@ -60,11 +64,11 @@ namespace ScrapSwarm.Gameplay
         private void OnDisable() => EnemyRegistry.Unregister(this);
 
         /// <summary>Called right after the enemy is taken from its pool. Resets every per-life value.</summary>
-        public void Spawn(EnemyData enemyData, Vector2 position, Transform chaseTarget, PrefabPool<Enemy> ownerPool)
+        public void Spawn(EnemyData enemyData, Vector2 position, PrefabPool<Enemy> ownerPool, EnemyContext enemyContext)
         {
             data = enemyData;
-            target = chaseTarget;
             pool = ownerPool;
+            context = enemyContext;
 
             health.Reset(data.maxHp);
             transform.position = position;
@@ -74,53 +78,82 @@ namespace ScrapSwarm.Gameplay
             knockbackVelocity = Vector2.zero;
             hitPunchTimer = 0f;
             visual.localScale = visualBaseScale;
+            spriteRenderer.color = Color.white;
             targetOffset = Random.insideUnitCircle * targetSpread;
+
+            OnSpawned();
+        }
+
+        /// <summary>Reset subclass state here; a pooled enemy keeps whatever it had in its last life.</summary>
+        protected virtual void OnSpawned()
+        {
         }
 
         private void FixedUpdate()
         {
-            if (data == null || target == null)
+            if (data == null)
             {
                 return;
             }
 
-            Vector2 toTarget = (Vector2)target.position - body.position;
+            // Knockback is kept separate and fades out, so a hit shoves the enemy back without cancelling its own movement for long.
+            knockbackVelocity = Vector2.MoveTowards(knockbackVelocity, Vector2.zero, knockbackRecovery * Time.fixedDeltaTime);
+            body.linearVelocity = GetMoveVelocity() + knockbackVelocity;
+        }
+
+        /// <summary>The velocity the enemy wants this physics step, before knockback. The Drone just chases.</summary>
+        protected virtual Vector2 GetMoveVelocity() => ChaseVelocity(data.moveSpeed);
+
+        /// <summary>Towards the target, aiming at a personal offset point while far away so a crowd spreads out.</summary>
+        protected Vector2 ChaseVelocity(float speed)
+        {
+            Vector2 toTarget = TargetPosition - body.position;
             if (toTarget.sqrMagnitude > DirectChaseDistance * DirectChaseDistance)
             {
                 toTarget += targetOffset;
             }
 
-            Vector2 chaseVelocity = toTarget.normalized * data.moveSpeed;
-
-            // Knockback is kept separate and fades out, so a hit shoves the enemy back without cancelling its chase for long.
-            knockbackVelocity = Vector2.MoveTowards(knockbackVelocity, Vector2.zero, knockbackRecovery * Time.fixedDeltaTime);
-            body.linearVelocity = chaseVelocity + knockbackVelocity;
+            return toTarget.normalized * speed;
         }
 
         private void Update()
         {
+            float deltaTime = Time.deltaTime;
+            if (data == null || deltaTime <= 0f)
+            {
+                return; // not spawned yet, or paused
+            }
+
             if (hitPunchTimer > 0f)
             {
-                hitPunchTimer -= Time.deltaTime;
+                hitPunchTimer -= deltaTime;
                 if (hitPunchTimer <= 0f)
                 {
                     visual.localScale = visualBaseScale;
                 }
             }
 
-            FaceMovementDirection();
+            Tick(deltaTime);
+            Face(FacingDirection);
         }
 
-        private void FaceMovementDirection()
+        /// <summary>Per-frame behaviour (timers, attacks). Not called while paused.</summary>
+        protected virtual void Tick(float deltaTime)
         {
-            Vector2 velocity = body.linearVelocity;
-            if (velocity.sqrMagnitude < 0.01f)
+        }
+
+        /// <summary>Where the sprite points. By default the way it's moving.</summary>
+        protected virtual Vector2 FacingDirection => body.linearVelocity;
+
+        private void Face(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.01f)
             {
                 return;
             }
 
             // The Kenney enemy sprites point down, hence +90 rather than -90.
-            float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg + 90f;
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f;
             visual.rotation = Quaternion.Euler(0f, 0f, angle);
         }
 
@@ -146,7 +179,24 @@ namespace ScrapSwarm.Gameplay
         private void Die()
         {
             GameEvents.RaiseEnemyKilled(data, body.position);
+            data = null; // stops behaviour until the next Spawn
             pool.Release(this); // deactivating also unregisters it (OnDisable)
+        }
+    }
+
+    /// <summary>
+    /// What every enemy needs from the scene, handed over at spawn instead of being looked up:
+    /// who to chase, and the shared pool for enemy bullets.
+    /// </summary>
+    public sealed class EnemyContext
+    {
+        public Transform Target { get; }
+        public PrefabPool<EnemyBullet> Bullets { get; }
+
+        public EnemyContext(Transform target, PrefabPool<EnemyBullet> bullets)
+        {
+            Target = target;
+            Bullets = bullets;
         }
     }
 }

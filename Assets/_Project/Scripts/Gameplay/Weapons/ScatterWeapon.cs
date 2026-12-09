@@ -8,7 +8,7 @@ namespace ScrapSwarm.Gameplay
     /// Fires a cone of pellets at the nearest enemy. The pellet count comes from the level table
     /// (3 at level 1 up to 7 at level 5), spread evenly across the cone.
     /// </summary>
-    public class ScatterWeapon : Weapon
+    public class ScatterWeapon : AutoFireWeapon
     {
         [SerializeField] private float muzzleOffset = 0.5f;
         [SerializeField] private int prewarmCount = 64;

@@ -35,6 +35,12 @@ namespace ScrapSwarm.Gameplay
         /// <summary>Set by PlayerLoadout from the Thrusters upgrade; multiplies the base move speed.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        /// <summary>The ship's input actions. Other player components (PlayerHeat) read the Vent action from here.</summary>
+        public ShipControls Controls => controls;
+
+        /// <summary>The last direction the player steered in (unit length). Arc Mine drops mines behind it.</summary>
+        public Vector2 Heading { get; private set; } = Vector2.up;
+
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
@@ -51,6 +57,11 @@ namespace ScrapSwarm.Gameplay
         {
             // Read input every frame (Update), apply it at the physics rate (FixedUpdate).
             moveInput = Vector2.ClampMagnitude(controls.Move.ReadValue<Vector2>(), 1f);
+            if (moveInput.sqrMagnitude > 0.01f)
+            {
+                Heading = moveInput.normalized;
+            }
+
             TurnTowardsHeading();
         }
 

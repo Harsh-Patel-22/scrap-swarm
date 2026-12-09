@@ -9,7 +9,7 @@ namespace ScrapSwarm.Gameplay
     /// The player's passive upgrades and weapons for this run. It's the one place that turns an upgrade
     /// pick into stat changes, so the rest of the game only reads the results.
     /// </summary>
-    [RequireComponent(typeof(PlayerController), typeof(PlayerHealth))]
+    [RequireComponent(typeof(PlayerController), typeof(PlayerHealth), typeof(PlayerHeat))]
     public class PlayerLoadout : MonoBehaviour
     {
         [Tooltip("Magnet radius before upgrades, in units.")]
@@ -21,6 +21,7 @@ namespace ScrapSwarm.Gameplay
 
         private PlayerController controller;
         private PlayerHealth health;
+        private PlayerHeat heat;
 
         public PlayerStats Stats => stats;
         public int WeaponCount => weapons.Count;
@@ -30,12 +31,13 @@ namespace ScrapSwarm.Gameplay
         {
             controller = GetComponent<PlayerController>();
             health = GetComponent<PlayerHealth>();
+            heat = GetComponent<PlayerHeat>();
 
             // The starting weapon (Blaster) is already a child of the player prefab.
             GetComponentsInChildren(true, weapons);
             foreach (Weapon weapon in weapons)
             {
-                weapon.Bind(stats);
+                weapon.Bind(stats, heat);
             }
         }
 
@@ -76,10 +78,13 @@ namespace ScrapSwarm.Gameplay
                 health.IncreaseMax(upgrade.amountPerLevel);
             }
 
-            // Move speed upgrades are percentages, so the controller only needs the multiplier.
+            // Push the stats that other components keep. Speed and cooling are percentages, so only the multiplier matters;
+            // regen has no base value, so it's the flat total.
             controller.SpeedMultiplier = stats.Multiplier(StatType.MoveSpeed);
+            heat.CoolingMultiplier = stats.Multiplier(StatType.Cooling);
+            health.RegenPerSecond = stats.Apply(StatType.Regen, 0f);
 
-            // Damage and fire rate are read by the weapons each shot; magnet radius by the scrap system each frame.
+            // Damage, fire rate and heat per shot are read by the weapons each shot; magnet radius by the scrap system each frame.
         }
 
         public void AddWeapon(WeaponData weaponData)
@@ -91,7 +96,7 @@ namespace ScrapSwarm.Gameplay
 
             // A child of the player, so it follows the ship and switches off with it.
             Weapon weapon = Instantiate(weaponData.weaponPrefab, transform);
-            weapon.Bind(stats);
+            weapon.Bind(stats, heat);
             weapons.Add(weapon);
         }
 

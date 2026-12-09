@@ -208,7 +208,7 @@ namespace ScrapSwarm.Editor
             data.rarity = Rarity.Rare;
             data.projectilePrefab = pellet;
 
-            // Spec 4.4: 3–7 pellets (one more per level), 6 damage each, 1 shot/s, 8 heat per shot.
+            // Spec 4.4: 3–7 pellets (one more per level), 6 damage each, 1 shot/s. Heat raised from 8 to 12 per shot after play-testing.
             // Range, pellet speed, cone width and knockback aren't in the spec; these are first-pass values.
             data.levels = new WeaponLevelStats[5];
             for (int i = 0; i < data.levels.Length; i++)
@@ -219,7 +219,7 @@ namespace ScrapSwarm.Editor
                     shotsPerSecond = 1f,
                     range = 6f,
                     projectileSpeed = 12f,
-                    heatPerShot = 8f,
+                    heatPerShot = 12f,
                     knockback = 2f,
                     projectileCount = 3 + i,
                     spreadAngle = 40f,
@@ -399,24 +399,6 @@ namespace ScrapSwarm.Editor
             label = CreateText("Label", background.transform, "", titleFont, 36f, TextMain, TextAlignmentOptions.Center);
             Stretch(label.rectTransform);
             return button;
-        }
-
-        private static TextMeshProUGUI CreateText(string name, Transform parent, string text, TMP_FontAsset font,
-            float size, Color color, TextAlignmentOptions alignment)
-        {
-            var label = CreateRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
-            if (font != null)
-            {
-                label.font = font;
-            }
-
-            label.text = text;
-            label.fontSize = size;
-            label.color = color;
-            label.alignment = alignment;
-            label.textWrappingMode = TextWrappingModes.Normal;
-            label.raycastTarget = false;
-            return label;
         }
 
         // ---------- Game scene ----------

@@ -5,9 +5,9 @@ using UnityEngine;
 namespace ScrapSwarm.Gameplay
 {
     /// <summary>
-    /// Base class for auto-firing weapons: owns the data, the level and the fire-rate timer, and applies
-    /// the player's damage and fire-rate bonuses. Each weapon only decides what a "shot" is (TryFire).
-    /// Heat is added in M3.
+    /// Base class for every weapon: owns the data and the level, and applies the player's bonuses.
+    /// Weapons that fire on a timer extend AutoFireWeapon; Orbit Drones, which deal damage by touch,
+    /// extend this class directly.
     /// </summary>
     public abstract class Weapon : MonoBehaviour
     {
@@ -15,7 +15,6 @@ namespace ScrapSwarm.Gameplay
         [SerializeField, Range(1, 5)] protected int level = 1;
 
         private PlayerStats stats;
-        private float cooldown;
 
         public WeaponData Data => data;
         public int Level => level;
@@ -23,13 +22,17 @@ namespace ScrapSwarm.Gameplay
 
         protected WeaponLevelStats Stats => data.GetLevel(level);
 
+        /// <summary>Set in Bind. Null only if a weapon is used without a player (then it ignores heat).</summary>
+        protected PlayerHeat Heat { get; private set; }
+
         /// <summary>Damage per hit after the player's damage bonus (Overcharge).</summary>
         protected float Damage => Stats.damage * Multiplier(StatType.Damage);
 
-        /// <summary>Called by PlayerLoadout when the weapon is added, so it can read the player's bonuses.</summary>
-        public void Bind(PlayerStats playerStats)
+        /// <summary>Called by PlayerLoadout when the weapon is added, so it can read the player's bonuses and heat.</summary>
+        public void Bind(PlayerStats playerStats, PlayerHeat playerHeat)
         {
             stats = playerStats;
+            Heat = playerHeat;
         }
 
         public void LevelUp()
@@ -37,33 +40,15 @@ namespace ScrapSwarm.Gameplay
             if (!IsMaxLevel)
             {
                 level++;
+                OnLevelChanged();
             }
         }
 
-        protected virtual void Update()
+        /// <summary>For weapons that rebuild something when they level up (Orbit Drones adds drones).</summary>
+        protected virtual void OnLevelChanged()
         {
-            // Paused (level-up screen): don't fire. Without this, a ready weapon would fire once per frame while paused.
-            if (Time.deltaTime <= 0f)
-            {
-                return;
-            }
-
-            cooldown -= Time.deltaTime;
-            if (cooldown > 0f)
-            {
-                return;
-            }
-
-            // No target means no shot. The timer stays ready, so the weapon fires the moment an enemy is in range.
-            if (TryFire())
-            {
-                cooldown = 1f / (Stats.shotsPerSecond * Multiplier(StatType.FireRate));
-            }
         }
 
-        /// <summary>Fire one shot if there's something to shoot. Returns false if nothing was fired.</summary>
-        protected abstract bool TryFire();
-
-        private float Multiplier(StatType stat) => stats != null ? stats.Multiplier(stat) : 1f;
+        protected float Multiplier(StatType stat) => stats != null ? stats.Multiplier(stat) : 1f;
     }
 }

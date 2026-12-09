@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ScrapSwarm.Gameplay
 {
     /// <summary>The starting weapon: one bolt at the nearest enemy in range.</summary>
-    public class BlasterWeapon : Weapon
+    public class BlasterWeapon : AutoFireWeapon
     {
         [Tooltip("Bolts start this far from the ship's centre, so they don't appear inside the sprite.")]
         [SerializeField] private float muzzleOffset = 0.5f;

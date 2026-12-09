@@ -7,7 +7,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M0 Project setup | Done (committed) |
 | M1 Player, Blaster, Drones | Done (committed) |
 | M2 Scrap, XP, level-up cards | Done (committed) |
-| M3 Heat/Vent, Dasher, Gunner, waves | Not started |
+| M3 Heat/Vent, Dasher, Gunner, waves | Done (committed) |
+| M4 Boss, victory and defeat | Not started |
 
 ---
 
@@ -172,5 +173,63 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 - If the Kenney font lacks "→", TMP draws it with its default fallback font.
 - Uncollected scrap never despawns. Fine at this scale; revisit if the pools grow too large.
 
-### Next: M3
-`HeatModel` (with tests), heat bar, overheat lockout, Vent button and shockwave; Dasher and Gunner; `WaveDirector` with `WaveProfile`; Orbit Drones and Arc Mine; the other 4 passives.
+---
+
+## M3: Heat and Vent, Dasher, Gunner, waves, Orbit Drones, Arc Mine
+
+### What was built
+- **Heat** (`Gameplay/Heat/`):
+  - `HeatModel` (plain C#, tested) holds the spec 4.2 rules: heat per shot, 20/s cooling × multiplier, overheat lockout at 100 for 2.5 s with heat then reset to 0, and vent at ≥ 40 heat with a 3 s cooldown. Vent radius is `2 + heat × 0.04` and damage is `heat × 0.6`.
+  - `PlayerHeat` (on the Player) ticks the model, reads the Vent input and does the shockwave: `EnemyRegistry.DamageInRadius` plus a `ShockwaveRing` visual. It raises `OnHeatChanged`, `OnOverheated` and `OnVented`.
+  - Vent input: Space, gamepad South, or the touch Vent button. The button is an `OnScreenButton` acting as gamepad South, the same trick as the stick.
+- **Weapons:**
+  - `Weapon` is now just data, level and bonuses. The new `AutoFireWeapon` holds the fire timer and the heat rules: no firing while overheated, and heat per shot × Heat Sink.
+  - Blaster, Scatter and Arc Mine extend `AutoFireWeapon`. Orbit Drones extends `Weapon` directly: it never fires, so it has no heat and keeps working through an overheat.
+  - `OrbitDronesWeapon` / `OrbitDrone`: 1–4 kinematic trigger drones (4 built into the prefab, enabled by level). They hit an enemy once per pass. Rapid Cycler spins them faster.
+  - `ArcMineWeapon` / `ArcMine`: drops a pooled mine behind the ship's heading. It blinks faster as its 1 s fuse runs down, then blasts by distance check (no physics).
+- **Enemies:**
+  - `Enemy` gained hooks (`OnSpawned`, `GetMoveVelocity`, `Tick`, `FacingDirection`). The base class is still the Drone.
+  - `DasherEnemy`: approach, then a 0.6 s telegraph (red flash and a line as long as the dash), then a 3× speed dash and a short recovery. The direction locks when the telegraph starts, so the dash can be dodged.
+  - `GunnerEnemy`: holds about 6 u away (strafes inside a ±0.75 band) and fires a slow pooled `EnemyBullet` every 2 s when within 9 u.
+  - `EnemyContext` gives each enemy its target and the bullet pool at spawn, so nothing looks them up.
+- **Waves:**
+  - `WaveProfile` (ScriptableObject): a spawn-rate curve, a timed enemy mix with weights, swarm bursts and the 350 cap. `PickEnemy(time, roll)` is tested.
+  - `WaveDirector` runs the clock, the curve, the mix and the bursts. It has a **Start Time** field to jump ahead for testing.
+  - `EnemySpawner` now only owns the pools (one per enemy prefab, prewarmed by the director) and the spawn ring.
+- **Passives:** Heat Sink (−10 % heat per shot), Coolant Pump (+15 % cooling), Rapid Cycler (+10 % fire rate) and Nano Repair (+0.5 HP/s, via `PlayerHealth.RegenPerSecond`).
+- **HUD:**
+  - Heat bar at bottom centre with a tick at 40 %. Its colour goes normal → warning at 75 % → flashing at 90 % and during the lockout. The label reads HEAT, VENT READY [SPACE] or OVERHEATED.
+  - `m:ss` run timer at top centre. It writes into a reused char buffer, so it never allocates.
+  - Vent button bottom right inside TouchControls, dimmed while a vent isn't possible.
+- **Setup:** `Editor/M3Setup.cs`, menu **Scrap Swarm → Setup → 5. Build M3**:
+  - creates the Dasher, Gunner, EnemyBullet, ArcMine and the two weapon prefabs
+  - creates the Dasher/Gunner/OrbitDrones/ArcMine data, `Data/Waves/MainRun.asset` and the 4 upgrades, and adds them to the catalog
+  - adds `PlayerHeat` and a VentRing to Player.prefab, and the heat bar, timer and Vent button to HUD.prefab
+  - sets the enemy bullet on the Enemy Spawner and adds a Wave Director to the Game scene
+  - `CreateText` moved into `SetupUtils`. M1Setup no longer sets the spawner's removed `enemy` field.
+- **Tests:** `HeatModelTests` (18) and `WaveProfileTests` (5).
+
+### Manual Editor steps (M3)
+1. Let scripts compile, with no Console errors.
+2. **Scrap Swarm → Setup → 5. Build M3 (heat, vent, enemies, waves, weapons).**
+3. Test Runner → EditMode → Run All.
+4. Play the Game scene. To test later waves, set **Start Time** on *Wave Director* (for example 100 for Gunners, 145 for the first swarm burst).
+
+### Decisions
+- **No venting while overheated.** Otherwise the lockout would become a free maximum-size blast.
+- **Heat per shot raised above the spec after play-testing:** Blaster 4 → 12, Scatter 8 → 12, Arc Mine 6 → 10. At 4, the Blaster made 8 heat/s against 20/s cooling, so heat never built up. Now the Blaster alone (24/s) reaches the 40 % vent threshold in about 10 s of steady fire, and Blaster + Scatter (36/s) overheats in about 6 s unless you vent.
+- **Heat stays at 100 during the lockout,** then drops to 0. The full, flashing bar reads as "locked".
+- **Heat per shot isn't changed by fire rate.** More shots per second already means more heat per second, which is the trade-off the spec describes.
+- **Behaviour timings live on enemy prefabs; shared stats live in `EnemyData`.** The prefab is the behaviour, so its tuning stays with it.
+- **Arc Mine only drops when an enemy is within 8 u,** so it doesn't waste mines or heat on an empty screen.
+- **Bursts spawn evenly on the off-screen ring.** Near an arena edge the clamp bunches some on the edge.
+- **Rarities:** Orbit Drones and Arc Mine are Rare, Rapid Cycler is Rare, and Nano Repair is Epic, the first Epic card.
+
+### Known issues
+- Fixed during M3: the first Setup 5 run left Player.prefab without `PlayerHeat`. `PlayerLoadout` requires `PlayerHeat`, so `LoadPrefabContents` adds one in memory ("Creating missing PlayerHeat component…"), and the setup's "already there?" check then skipped the save. The step now keys on the VentRing child. `PlayerHeat` logs a clear error if its ring is ever missing.
+- No screen shake or hit-stop on vent yet; those come in the M6 polish pass. The ring and knockback carry the feedback for now.
+- Dashers can overshoot the arena edge mid-dash; they walk back in.
+- The boss at 5:00 is M4. Until then, spawning holds at the curve's last value (6/s).
+
+### Next: M4
+Scrap Titan boss (3 attacks, phases at 66 % and 33 %), the warning 3 s before it arrives and its HP bar, and the `GameStateMachine` with Victory and Defeat flows. This replaces `RestartOnPlayerDeath` and the pausing in `RunProgression`.

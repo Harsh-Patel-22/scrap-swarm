@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -109,6 +110,25 @@ namespace ScrapSwarm.Editor
             rect.anchorMax = Vector2.one;
             rect.offsetMin = new Vector2(inset, inset);
             rect.offsetMax = new Vector2(-inset, -inset);
+        }
+
+        /// <summary>A non-clickable TMP label. Falls back to TMP's default font if <paramref name="font"/> is null.</summary>
+        public static TextMeshProUGUI CreateText(string name, Transform parent, string text, TMP_FontAsset font,
+            float size, Color color, TextAlignmentOptions alignment)
+        {
+            var label = CreateRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+            if (font != null)
+            {
+                label.font = font;
+            }
+
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = alignment;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.raycastTarget = false;
+            return label;
         }
 
         public static Sprite LoadSprite(string path)

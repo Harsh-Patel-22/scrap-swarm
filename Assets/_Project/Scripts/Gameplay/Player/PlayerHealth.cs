@@ -25,6 +25,9 @@ namespace ScrapSwarm.Gameplay
         public bool IsDead => health.IsDead;
         public float Max => health.Max;
 
+        /// <summary>Set by PlayerLoadout from Nano Repair.</summary>
+        public float RegenPerSecond { get; set; }
+
         private void Awake()
         {
             health = new Health(maxHp);
@@ -38,6 +41,8 @@ namespace ScrapSwarm.Gameplay
 
         private void Update()
         {
+            Regenerate();
+
             if (invulnerableTimer <= 0f)
             {
                 return;
@@ -48,6 +53,17 @@ namespace ScrapSwarm.Gameplay
             // Blink while invulnerable so the player can see the safety window.
             bool visible = invulnerableTimer <= 0f || Mathf.Repeat(invulnerableTimer, blinkInterval * 2f) < blinkInterval;
             spriteRenderer.enabled = visible;
+        }
+
+        private void Regenerate()
+        {
+            if (RegenPerSecond <= 0f || health.IsDead || health.Current >= health.Max)
+            {
+                return;
+            }
+
+            health.Heal(RegenPerSecond * Time.deltaTime); // deltaTime is 0 while paused, so no healing then
+            GameEvents.RaisePlayerHealthChanged(health.Current, health.Max);
         }
 
         // Enter covers the first touch; Stay keeps hurting while an enemy stays in contact after the i-frames end.

@@ -63,6 +63,36 @@ namespace ScrapSwarm.Gameplay
             return nearest;
         }
 
+        /// <summary>
+        /// Damages every enemy within the radius and shoves it away from the centre (vent, Arc Mine).
+        /// Returns how many enemies were hit.
+        /// </summary>
+        public static int DamageInRadius(Vector2 center, float radius, float damage, float knockbackSpeed)
+        {
+            float radiusSqr = radius * radius;
+            int hits = 0;
+
+            // Backwards, because a kill swap-removes the enemy: the last enemy moves into this slot,
+            // and going backwards means that one has already been handled.
+            for (int i = Active.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = Active[i];
+                Vector2 offset = enemy.Position - center;
+                float sqr = offset.sqrMagnitude;
+                if (sqr > radiusSqr)
+                {
+                    continue;
+                }
+
+                // An enemy exactly on the centre has no direction; push it up rather than not at all.
+                Vector2 direction = sqr > 0.0001f ? offset / Mathf.Sqrt(sqr) : Vector2.up;
+                enemy.TakeDamage(damage, direction * knockbackSpeed);
+                hits++;
+            }
+
+            return hits;
+        }
+
         // Static state survives between Play sessions when domain reload is off; start each session empty.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Clear() => Active.Clear();

@@ -70,6 +70,12 @@ namespace ScrapSwarm.UI
         public void Hide()
         {
             panel.SetActive(false);
+
+            // Drop the selection: Space and gamepad South also mean Vent in play, and must not reach a hidden card.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
         }
 
         private bool AcceptingInput => Time.unscaledTime - shownAt >= inputDelay;

@@ -5,12 +5,13 @@ namespace ScrapSwarm.Gameplay
 {
     /// <summary>
     /// The player's input actions, defined in code so every binding is visible in one place.
-    /// The on-screen stick (touch) pretends to be a gamepad left stick, so the gamepad binding covers it too.
-    /// The Vent action is added here in M3.
+    /// The on-screen stick and Vent button (touch) pretend to be a gamepad's left stick and South button,
+    /// so the gamepad bindings cover touch too.
     /// </summary>
     public sealed class ShipControls : IDisposable
     {
         public InputAction Move { get; }
+        public InputAction Vent { get; }
 
         public ShipControls()
         {
@@ -29,12 +30,28 @@ namespace ScrapSwarm.Gameplay
                 .With("Right", "<Keyboard>/rightArrow");
 
             Move.AddBinding("<Gamepad>/leftStick");
+
+            Vent = new InputAction("Vent", InputActionType.Button);
+            Vent.AddBinding("<Keyboard>/space");
+            Vent.AddBinding("<Gamepad>/buttonSouth");
         }
 
-        public void Enable() => Move.Enable();
+        public void Enable()
+        {
+            Move.Enable();
+            Vent.Enable();
+        }
 
-        public void Disable() => Move.Disable();
+        public void Disable()
+        {
+            Move.Disable();
+            Vent.Disable();
+        }
 
-        public void Dispose() => Move.Dispose();
+        public void Dispose()
+        {
+            Move.Dispose();
+            Vent.Dispose();
+        }
     }
 }

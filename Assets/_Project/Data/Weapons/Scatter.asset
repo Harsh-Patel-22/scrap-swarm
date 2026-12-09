@@ -24,7 +24,7 @@ MonoBehaviour:
     shotsPerSecond: 1
     range: 6
     projectileSpeed: 12
-    heatPerShot: 8
+    heatPerShot: 12
     knockback: 2
     projectileCount: 3
     spreadAngle: 40
@@ -32,7 +32,7 @@ MonoBehaviour:
     shotsPerSecond: 1
     range: 6
     projectileSpeed: 12
-    heatPerShot: 8
+    heatPerShot: 12
     knockback: 2
     projectileCount: 4
     spreadAngle: 40
@@ -40,7 +40,7 @@ MonoBehaviour:
     shotsPerSecond: 1
     range: 6
     projectileSpeed: 12
-    heatPerShot: 8
+    heatPerShot: 12
     knockback: 2
     projectileCount: 5
     spreadAngle: 40
@@ -48,7 +48,7 @@ MonoBehaviour:
     shotsPerSecond: 1
     range: 6
     projectileSpeed: 12
-    heatPerShot: 8
+    heatPerShot: 12
     knockback: 2
     projectileCount: 6
     spreadAngle: 40
@@ -56,7 +56,7 @@ MonoBehaviour:
     shotsPerSecond: 1
     range: 6
     projectileSpeed: 12
-    heatPerShot: 8
+    heatPerShot: 12
     knockback: 2
     projectileCount: 7
     spreadAngle: 40

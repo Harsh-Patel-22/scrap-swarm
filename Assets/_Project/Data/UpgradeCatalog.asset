@@ -17,8 +17,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 92807176f5b6e434d8b96732a8caf59b, type: 2}
   - {fileID: 11400000, guid: 8953695a32a517d4ebb85c99f7438754, type: 2}
   - {fileID: 11400000, guid: 08586b4d17224b94fbcbb657fdb519c5, type: 2}
+  - {fileID: 11400000, guid: d713e83b52ad22649bba01a10953b4bc, type: 2}
+  - {fileID: 11400000, guid: 39cdcda033ae666438fdfef626902991, type: 2}
+  - {fileID: 11400000, guid: 6a008f1058b58bf42826dfb3571aef92, type: 2}
+  - {fileID: 11400000, guid: 5577558352f2a144c9fa59bcbd36e519, type: 2}
   weapons:
   - {fileID: 11400000, guid: 4f1c04ffd6e441c4b9231359192fd292, type: 2}
   - {fileID: 11400000, guid: b8c5bb945ecb08246a9f7ea8c1475c1f, type: 2}
+  - {fileID: 11400000, guid: d6bad295c3e56a94ca990281226ec564, type: 2}
+  - {fileID: 11400000, guid: 9c080c8c4050e80429a693038efc6b14, type: 2}
   coinsIcon: {fileID: 4401285208069525587, guid: 06bd1fc8d65edd74ea101d38ef4ab1c8, type: 3}
   healIcon: {fileID: -8690911056111147695, guid: 1b0e7bca2c23ae74b93557630fdf49c8, type: 3}
