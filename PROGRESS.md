@@ -12,7 +12,8 @@ The build spec is in `CLAUDE.md`. Milestones are built in order; each ends with 
 | M5 Save, coins, shop, settings | Done (committed) |
 | M6 Polish and audio | Done (committed) |
 | M7 Rewarded ads and analytics | Done (committed) |
-| M8 Android build, real test ads, Profiler | Done: test rewarded ad shows on a real phone (vivo V2059, Android 13); Profiler connected |
+| M8 Android build, real test ads, Profiler | Done: test rewarded ad shows on a real phone (vivo V2059, Android 13); Profiler connected (committed) |
+| M9 Web build, README | Done (committed): Web build works locally, unused assets deleted, README and cover written. Still to do by hand: itch.io upload, GIF, video, screenshots and Profiler numbers |
 
 ---
 
@@ -626,3 +627,60 @@ Android build (IL2CPP, ARM64, landscape) with a real rewarded-ad SDK in test mod
 
 ### Next: M9
 WebGL build for itch.io (Gzip with Decompression Fallback, 1280x720 embed), README with Profiler results, GIF and 60-second video, and deleting unused art and audio.
+
+---
+
+## M9: Web build for itch.io, README
+
+### What was built
+- **`Editor/M9Setup.cs`**, two menu items:
+  - **Scrap Swarm → Setup → 11. Build M9 (Web player settings).** It sets:
+    - Gzip compression with **Decompression Fallback** on. itch.io doesn't send the `Content-Encoding` header Unity's loader expects; the fallback unzips in JavaScript instead.
+    - A 1280×720 default canvas, Unity's Default page template (it has a fullscreen button) and data caching.
+    - Exceptions: explicitly thrown only.
+
+    It doesn't switch the platform; that's done in the Build Profiles window.
+  - **Scrap Swarm → Setup → 12. Delete unused Kenney art and audio.**
+    - Finds every file under `Art/Kenney` and `Audio/Kenney` that no enabled build scene or `Resources` asset depends on.
+    - Lists them in the Console and asks before deleting.
+    - Keeps the `License` files and removes folders left empty.
+    - Setups 1–10 load some assets by path, so they may not re-run cleanly afterwards.
+- **`Assets/Plugins/WebGL/AutoSyncSaves.jspre`** sets `Module.autoSyncPersistentDataPath = true`.
+  - Unity 6.6's Web player keeps `persistentDataPath` in memory, backed by IndexedDB. Writing it through to IndexedDB on every write is opt-in; Unity's own `IdbFs.js` reads this flag in `preRun`.
+  - Without it, `save.json` may not survive a page reload.
+  - A `.jspre` works with the Default template, so there's no custom template to maintain.
+- **`SaveSystem`**: the Delete-then-move fallback for `File.Replace` now also catches `IOException`, in case the browser file system reports the missing feature that way.
+- **`README.md`** covers spec section 12. These are placeholders to fill in:
+  - `ITCH_IO_LINK_HERE`
+  - `Docs/gameplay.gif`
+  - `VIDEO_LINK_HERE`
+  - `Docs/profiler.png`
+  - the fps and GC Alloc rows in the Performance table
+
+### Files that matter
+`Scripts/Editor/M9Setup.cs`, `Assets/Plugins/WebGL/AutoSyncSaves.jspre`, `Scripts/Save/SaveSystem.cs`, `README.md`.
+
+### Manual Editor steps
+1. Run **Window → General → Test Runner → EditMode → Run All** (SaveSystem changed).
+2. Run **Setup 11**.
+3. **File → Build Profiles → Platforms → Web → Switch Platform.** It reimports textures; this takes a while.
+4. Turn **Development Build off**, so the stress test and debug keys are gone. Then click **Build** into `Builds/Web` (gitignored).
+5. Test locally with **Build And Run**. Check that a save survives a page reload: buy something in the shop, reload, and the coins should still be spent.
+6. **Upload to itch.io:**
+   - Zip the *contents* of `Builds/Web`, so that `index.html` is at the top of the zip.
+   - New project, Kind of project: **HTML**. Upload the zip and tick **This file will be played in the browser**.
+   - Embed options: viewport **1280 × 720**, tick **Fullscreen button**, and tick **Mobile friendly** with landscape orientation.
+7. **Delete unused assets:** run Setup 12, then play a full run in the Editor to check nothing is missing.
+8. Fill in the README placeholders.
+
+### Known issues
+- **The Web build works locally.** The itch.io page is a filled-in **Draft**, not saved yet: title, tagline, HTML kind, 1280×720 embed, mobile landscape, fullscreen button, description, genre Shooter, 8 tags, Comments, no payments and the cover. Still to do there:
+  - the AI disclosure (much of the code was written with an AI assistant)
+  - the build zip and screenshots
+  - the video link
+- **Unused assets deleted.** Setup 12 removed 1,310 unused Kenney files (2,620 with their `.meta` files). 103 files remain.
+  - Bug: it also deleted `SpaceShooterRemastered/license.txt`, because the check was case-sensitive and that pack names it in lowercase. The file was restored from git, and the check now ignores case.
+- **Cover image:** `Docs/itch-cover.png` (630×500) and `Docs/itch-cover@2x.png` (1260×1000), drawn with a Python/Pillow script from the game's own sprites. The script isn't in the repo.
+- **Saves reset with each itch.io upload.** itch.io serves each upload from a new URL, and the browser keys IndexedDB by URL, so each new upload starts with a fresh save. Within one upload, saves persist.
+- **No Sprite Atlas yet** (spec section 8). It's listed in the README under "What I'd do next".
+- **Unity reports a known bug** where `autoSyncPersistentDataPath` throws "Cannot read properties of undefined (reading 'length')" at startup in some versions. If the Web build won't start, check the browser console and delete `AutoSyncSaves.jspre` to confirm.

@@ -158,9 +158,10 @@ namespace ScrapSwarm.Save
                 // Replaces the old file in one step where the file system supports it.
                 File.Replace(TempPath, FilePath, null);
             }
-            catch (PlatformNotSupportedException)
+            catch (Exception exception) when (exception is PlatformNotSupportedException || exception is IOException)
             {
-                // Some platforms' file systems can't Replace. Delete then move: if a crash lands in between,
+                // Some platforms' file systems can't Replace (the Web build's in-browser file system may report it as
+                // an IOException rather than PlatformNotSupported). Delete then move: if a crash lands in between,
                 // save.json is gone but save.tmp is complete, and Load falls back to it.
                 File.Delete(FilePath);
                 File.Move(TempPath, FilePath);
