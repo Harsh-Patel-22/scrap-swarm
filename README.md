@@ -2,7 +2,7 @@
 
 **A 5-minute top-down survivor shooter where your guns overheat, and venting the heat is your best weapon.**
 
-**[▶ Play in browser on itch.io](ITCH_IO_LINK_HERE)**
+**[▶ Play in browser on itch.io](https://cobra-harsh.itch.io/scrap-swarm)**
 
 ![Scrap Swarm gameplay](Docs/gameplay.gif)
 <!-- PLACEHOLDER: record a short GIF and save it as Docs/gameplay.gif, or change the path above. -->

@@ -34,9 +34,11 @@ namespace ScrapSwarm.Editor
             PlayerSettings.defaultWebScreenWidth = EmbedWidth;
             PlayerSettings.defaultWebScreenHeight = EmbedHeight;
 
-            // Unity's own page template: it has a fullscreen button, and the save auto-sync is set by a
-            // .jspre plugin (Assets/Plugins/WebGL) rather than a custom template, so there's no template to maintain.
-            PlayerSettings.WebGL.template = "APPLICATION:Default";
+            // Our own page template (Assets/WebGLTemplates/ScrapSwarm): the canvas fills the frame with no footer bar,
+            // plus a small loading bar. Unity's Default template adds a footer that itch.io's 720 px frame cut in half;
+            // Minimal has no footer but keeps a fixed-size canvas in fullscreen and shows nothing while loading.
+            // The save auto-sync stays in a .jspre plugin (Assets/Plugins/WebGL), so it works with any template.
+            PlayerSettings.WebGL.template = "PROJECT:ScrapSwarm";
 
             // Browser caching of the data file makes a second visit load much faster.
             PlayerSettings.WebGL.dataCaching = true;
@@ -46,7 +48,7 @@ namespace ScrapSwarm.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] M9 Web settings applied: Gzip with Decompression Fallback, " + EmbedWidth + "x" + EmbedHeight +
-                      ", Default template, data caching on.");
+                      ", ScrapSwarm template, data caching on.");
         }
 
         [MenuItem("Scrap Swarm/Setup/12. Delete unused Kenney art and audio")]

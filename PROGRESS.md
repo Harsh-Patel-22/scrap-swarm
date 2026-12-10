@@ -680,6 +680,15 @@ WebGL build for itch.io (Gzip with Decompression Fallback, 1280x720 embed), READ
   - the video link
 - **Unused assets deleted.** Setup 12 removed 1,310 unused Kenney files (2,620 with their `.meta` files). 103 files remain.
   - Bug: it also deleted `SpaceShooterRemastered/license.txt`, because the check was case-sensitive and that pack names it in lowercase. The file was restored from git, and the check now ignores case.
+- **itch.io check after publishing:**
+  - The description was lost on the first save. It had been set in the editor's HTML view, which never synced to the saved field. It was restored through the editor's own commands, saved, and confirmed after a fresh reload.
+  - Unity's Default template adds a footer bar (logo, title, fullscreen button), which made the page about 760 px tall in a 720 px frame, so the bar was cut in half.
+- **Custom page template, `Assets/WebGLTemplates/ScrapSwarm/index.html`:**
+  - It has no footer, the canvas fills the frame, and a small loading bar shows during the download.
+  - Setup 11 now selects it (`PROJECT:ScrapSwarm`).
+  - The canvas filling the frame also gives itch.io's own fullscreen button and phone browsers a full-size game.
+  - Minimal wasn't used because its canvas stays a fixed size in fullscreen and it shows nothing while the 17 MB downloads.
+- **The `Web` build profile asset overrides player settings.** It copied them when it was created, and its copy wins over the project settings, so Setup 11 alone doesn't change a build made from that profile. Fix it in the Build Profiles window: remove the profile's player settings override, or set its WebGL Template to ScrapSwarm. Unity 6.6 has no public API for this, so Setup 11 can't do it.
 - **Cover image:** `Docs/itch-cover.png` (630×500) and `Docs/itch-cover@2x.png` (1260×1000), drawn with a Python/Pillow script from the game's own sprites. The script isn't in the repo.
 - **Saves reset with each itch.io upload.** itch.io serves each upload from a new URL, and the browser keys IndexedDB by URL, so each new upload starts with a fresh save. Within one upload, saves persist.
 - **No Sprite Atlas yet** (spec section 8). It's listed in the README under "What I'd do next".
